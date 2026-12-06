@@ -449,6 +449,13 @@ export class LocusClient {
     return value === null ? 0n : asBigInt(value, "balance");
   }
 
+  async balanceOfFinalized(assetId: AssetId, owner: Ownership): Promise<Amount> {
+    assertId(assetId, "assetId");
+    assertOwnership(owner, "owner");
+    const value = (await this.queryFinalized("getBalance", balanceQueryKey(assetId, owner))).value;
+    return value === null ? 0n : asBigInt(value, "balance");
+  }
+
   async allowance(assetId: AssetId, owner: Ownership, spender: Ownership): Promise<Amount> {
     assertId(assetId, "assetId");
     assertOwnership(owner, "owner");

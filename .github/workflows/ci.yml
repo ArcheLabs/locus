@@ -92,4 +92,6 @@ jobs:
           npm install --no-save --package-lock=false "$tarball"
           npm --prefix web install --no-save --package-lock=false "$tarball"
           node --input-type=module -e 'import { MlDsa65OwnershipSigner } from "@jamscript/client"; if (typeof MlDsa65OwnershipSigner.fromSeed !== "function") process.exit(1);'
+          node node_modules/typescript/bin/tsc -p tsconfig.json
+          node --check scripts/pqc-network-smoke.mjs
           npm run build:web
