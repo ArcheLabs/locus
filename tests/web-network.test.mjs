@@ -899,7 +899,7 @@ test("canceling Matrix verification clears the provisional login and closes the 
 test("Matrix login does not stack its modal over the Ownership chooser", async () => {
   const connectDialog = await fs.readFile(new URL("../web/src/session/ConnectDialog.tsx", import.meta.url), "utf8");
   assert.match(connectDialog, /useState\(Boolean\(initialMatrixConnection\)\)/);
-  assert.match(connectDialog, /open=\{open && !matrixOpen && !initialMatrixConnection\}/);
+  assert.match(connectDialog, /open=\{open && !pqcOpen && !matrixOpen && !initialMatrixConnection\}/);
 });
 
 test("Matrix crypto WASM, store, and outgoing-request stages retain distinct safe errors", () => {

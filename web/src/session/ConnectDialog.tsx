@@ -47,6 +47,9 @@ function available(kind: SessionKind): boolean {
 export function ConnectDialog({ open, onClose, onCancelMatrix, onMatrixSelected, onConnected, onConnectionPendingChange, onEvmConnectRequested, onEvmConnectCancelled, evmError = "", evmAccountAvailable = false, locus, initialMatrixConnection = null }: Props) {
   const { t, text } = useI18n();
   const [pqcOpen, setPqcOpen] = useState(false);
+  useEffect(() => {
+    if (!open) setPqcOpen(false);
+  }, [open]);
   const [connecting, setConnecting] = useState<SessionKind | null>(null);
   const [error, setError] = useState("");
   const [accountOptions, setAccountOptions] = useState<BrowserAccountOption[]>([]);
