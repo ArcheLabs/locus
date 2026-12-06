@@ -7,6 +7,7 @@ import type { MatrixProfile } from "../matrix/MatrixProfile.js";
 import { loadMatrixProfile } from "../matrix/MatrixProfile.js";
 import type { SessionLifecycle } from "../session/SessionProvider.js";
 import type { AccountAuthorizationState, SessionIdentityState } from "../session/types.js";
+import { PqcControllerPanel } from "../session/PqcControllerPanel.js";
 import { IdentityIcon } from "./IdentityIcon.js";
 import { ActionButton } from "./ActionButton.js";
 import { CopyableValue, compactValue } from "./CopyableValue.js";
@@ -26,13 +27,15 @@ type Props = {
   identityState?: SessionIdentityState;
   authorizationError?: string;
   onRetryAuthorization?: () => void;
+  pqcLocus?: import("@archelabs/locus").LocusClient | null;
+  pqcControllerEnabled?: boolean;
 };
 
 function matrixDisplayName(profile: MatrixProfile | null, userId: string): string {
   return profile?.displayName || userId.slice(1).split(":", 1)[0] || userId;
 }
 
-export function AccountMenu({ session, lifecycle, restoreError, pendingKind = null, onConnect, onSwitchAccount, switchingAccount = false, onDisconnect, onRemoveMatrixDevice, authorizationState = "READY", identityState = "CONNECTED", authorizationError = "", onRetryAuthorization }: Props) {
+export function AccountMenu({ session, lifecycle, restoreError, pendingKind = null, onConnect, onSwitchAccount, switchingAccount = false, onDisconnect, onRemoveMatrixDevice, authorizationState = "READY", identityState = "CONNECTED", authorizationError = "", onRetryAuthorization, pqcLocus, pqcControllerEnabled = false }: Props) {
   const { t, text } = useI18n();
   const [open, setOpen] = useState(false);
   const [removeConfirmation, setRemoveConfirmation] = useState(false);
@@ -161,6 +164,8 @@ export function AccountMenu({ session, lifecycle, restoreError, pendingKind = nu
               </div>
             </div>}
           </section>}
+
+          {pqcLocus && open && <PqcControllerPanel key={accountKey} locus={pqcLocus} enabled={pqcControllerEnabled} />}
 
           <footer className="account-center-footer">
             {(session.kind === "evm" || session.kind === "polkadot") && <ActionButton variant="secondary" icon={ArrowLeftRight} disabled={switchingAccount} onClick={() => {

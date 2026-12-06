@@ -304,8 +304,8 @@ export function ConnectDialog({ open, onClose, onCancelMatrix, onMatrixSelected,
       <ActionButton variant="tertiary" icon={Shield} disabled={connecting !== null || waitingForEvm} onClick={() => setPqcOpen(true)}>{text("PQC wallet backup")}</ActionButton>
       <p className="modal-note">{t("ui.connectOwnershipNote")}</p>
     </Modal>
-    {open && pqcOpen && <PqcBackupDialog onClose={() => setPqcOpen(false)} onUnlock={pqcScope && canUnlockPqcWallet() ? async (seed) => {
-      const session = await unlockPqcWallet(seed, pqcScope);
+    {open && pqcOpen && <PqcBackupDialog onClose={() => setPqcOpen(false)} onUnlock={pqcScope && locus && canUnlockPqcWallet() ? async (seed, subjectId) => {
+      const session = await unlockPqcWallet(seed, pqcScope, locus, subjectId);
       if (currentPqcScope.current !== pqcScope) {
         session.cleanup?.();
         throw new Error("The active deployment changed");

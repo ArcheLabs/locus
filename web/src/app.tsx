@@ -1223,12 +1223,12 @@ export function App() {
       </aside>
 
       <MobileNavigation route={page} homeHref={pathForRoute("assets", import.meta.env.BASE_URL)} onHome={() => navigateToPage("assets")} onNavigate={navigateToPage}>
-            <AccountMenu session={session} lifecycle={lifecycle} restoreError={restoreError} pendingKind={walletConnectPending} onConnect={openConnect} onSwitchAccount={openAccountSwitch} switchingAccount={switchingAccount} onDisconnect={disconnectSession} onRemoveMatrixDevice={() => signOutMatrix()} authorizationState={accountAuthorizationState} identityState={access?.identity} authorizationError={accountAuthorizationError} onRetryAuthorization={() => void retryAuthorization()} />
+            <AccountMenu pqcLocus={network.pqcScope ? locus : null} pqcControllerEnabled={canPerformAuthorizedAction()} session={session} lifecycle={lifecycle} restoreError={restoreError} pendingKind={walletConnectPending} onConnect={openConnect} onSwitchAccount={openAccountSwitch} switchingAccount={switchingAccount} onDisconnect={disconnectSession} onRemoveMatrixDevice={() => signOutMatrix()} authorizationState={accountAuthorizationState} identityState={access?.identity} authorizationError={accountAuthorizationError} onRetryAuthorization={() => void retryAuthorization()} />
       </MobileNavigation>
 
       <main className="main">
         <header className="topbar">
-          <AccountMenu session={session} lifecycle={lifecycle} restoreError={restoreError} pendingKind={walletConnectPending} onConnect={openConnect} onSwitchAccount={openAccountSwitch} switchingAccount={switchingAccount} onDisconnect={disconnectSession} onRemoveMatrixDevice={() => signOutMatrix()} authorizationState={accountAuthorizationState} identityState={access?.identity} authorizationError={accountAuthorizationError} onRetryAuthorization={() => void retryAuthorization()} />
+          <AccountMenu pqcLocus={network.pqcScope ? locus : null} pqcControllerEnabled={canPerformAuthorizedAction()} session={session} lifecycle={lifecycle} restoreError={restoreError} pendingKind={walletConnectPending} onConnect={openConnect} onSwitchAccount={openAccountSwitch} switchingAccount={switchingAccount} onDisconnect={disconnectSession} onRemoveMatrixDevice={() => signOutMatrix()} authorizationState={accountAuthorizationState} identityState={access?.identity} authorizationError={accountAuthorizationError} onRetryAuthorization={() => void retryAuthorization()} />
         </header>
 
         {networkMode && network.status !== "ready" && (
