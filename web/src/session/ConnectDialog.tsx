@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAppKit } from "@reown/appkit/react";
+import { canUnlockPqcWallet, unlockPqcWallet } from "./pqcSession.js";
 import { PqcBackupDialog } from "./PqcBackupDialog.js";
 import { Modal } from "../components/Modal.js";
 import { IdentityOption } from "../components/IdentityOption.js";
@@ -24,6 +25,7 @@ type Props = {
   evmAccountAvailable?: boolean;
   evmError?: string;
   locus: import("@archelabs/locus").LocusClient | null;
+  pqcScope?: string | null;
   initialMatrixConnection?: MatrixConnected | null;
 };
 
@@ -44,9 +46,11 @@ function available(kind: SessionKind): boolean {
   return true;
 }
 
-export function ConnectDialog({ open, onClose, onCancelMatrix, onMatrixSelected, onConnected, onConnectionPendingChange, onEvmConnectRequested, onEvmConnectCancelled, evmError = "", evmAccountAvailable = false, locus, initialMatrixConnection = null }: Props) {
+export function ConnectDialog({ open, onClose, onCancelMatrix, onMatrixSelected, onConnected, onConnectionPendingChange, onEvmConnectRequested, onEvmConnectCancelled, evmError = "", evmAccountAvailable = false, locus, pqcScope, initialMatrixConnection = null }: Props) {
   const { t, text } = useI18n();
   const [pqcOpen, setPqcOpen] = useState(false);
+  const currentPqcScope = useRef(pqcScope);
+  currentPqcScope.current = pqcScope;
   useEffect(() => {
     if (!open) setPqcOpen(false);
   }, [open]);
@@ -300,7 +304,15 @@ export function ConnectDialog({ open, onClose, onCancelMatrix, onMatrixSelected,
       <ActionButton variant="tertiary" icon={Shield} disabled={connecting !== null || waitingForEvm} onClick={() => setPqcOpen(true)}>{text("PQC wallet backup")}</ActionButton>
       <p className="modal-note">{t("ui.connectOwnershipNote")}</p>
     </Modal>
-    {open && pqcOpen && <PqcBackupDialog onClose={() => setPqcOpen(false)} />}
+    {open && pqcOpen && <PqcBackupDialog onClose={() => setPqcOpen(false)} onUnlock={pqcScope && canUnlockPqcWallet() ? async (seed) => {
+      const session = await unlockPqcWallet(seed, pqcScope);
+      if (currentPqcScope.current !== pqcScope) {
+        session.cleanup?.();
+        throw new Error("The active deployment changed");
+      }
+      onConnected(session);
+      closeConnectDialog();
+    } : undefined} />}
     <MatrixLoginDialog open={matrixOpen} onClose={() => setMatrixOpen(false)} onCancel={onCancelMatrix} onConnected={(session) => { onConnected(session); setMatrixOpen(false); onClose(); }} locus={locus} initialConnection={savedMatrixConnection ?? initialMatrixConnection} />
     </>
   );

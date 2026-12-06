@@ -3,9 +3,9 @@ import { ActionButton } from "../components/ActionButton.js";
 import { Modal } from "../components/Modal.js";
 import { encryptPqcSeed, withDecryptedPqcSeed } from "./pqcKeyBackup.js";
 
-type Props = { onClose: () => void };
+type Props = { onClose: () => void; onUnlock?: (seed: Uint8Array) => Promise<void> };
 
-export function PqcBackupDialog({ onClose }: Props) {
+export function PqcBackupDialog({ onClose, onUnlock }: Props) {
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -35,7 +35,7 @@ export function PqcBackupDialog({ onClose }: Props) {
       if (file) {
         if (file.size > 128) throw new Error("Unsupported Locus PQC backup");
         const backup = new Uint8Array(await file.arrayBuffer());
-        await withDecryptedPqcSeed(backup, password, () => undefined);
+        await withDecryptedPqcSeed(backup, password, (seed) => active.current && onUnlock ? onUnlock(seed) : undefined);
         if (active.current) setStatus("Backup verified. Keep the file and password for wallet recovery.");
       } else {
         const seed = crypto.getRandomValues(new Uint8Array(32));
@@ -78,7 +78,7 @@ export function PqcBackupDialog({ onClose }: Props) {
           <label htmlFor="pqc-backup-confirmation">Confirm password</label>
           <input id="pqc-backup-confirmation" type="password" autoComplete="new-password" value={confirmation} disabled={busy} required onChange={(event) => setConfirmation(event.target.value)} />
         </>}
-        <ActionButton type="submit" variant="primary" fullWidth disabled={busy || !password}>{busy ? "Processing…" : file ? "Verify backup" : "Download encrypted backup"}</ActionButton>
+        <ActionButton type="submit" variant="primary" fullWidth disabled={busy || !password}>{busy ? "Processing…" : file ? onUnlock ? "Unlock PQC wallet" : "Verify backup" : "Download encrypted backup"}</ActionButton>
       </form>
       {error && <div className="transaction-error" role="alert">{error}</div>}
       {status && <p role="status">{status}</p>}

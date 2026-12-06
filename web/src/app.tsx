@@ -176,7 +176,8 @@ export function App() {
   lifecycleRef.current = lifecycle;
   const actionAuthorizationRef = useRef({
     networkMode,
-    networkReady: network.status === "ready" && Boolean(network.locus && network.deployment),
+    networkReady: network.status === "ready" && Boolean(network.locus && network.deployment)
+      && (session?.kind !== "pqc" || (network.pqcScope !== null && session.pqcScope === network.pqcScope)),
     authorizationScopeKey: network.deployment ? `${network.networkId}:${network.deployment.genesisHash.toLowerCase()}:${network.deployment.serviceId}` : null,
     session,
     access,
@@ -797,7 +798,15 @@ export function App() {
     });
   }, [clearSession, session]);
 
+  useEffect(() => {
+    if (session?.kind === "pqc" && session.pqcScope !== network.pqcScope) clearSession();
+  }, [clearSession, network.pqcScope, session]);
+
   function disconnectSession() {
+    if (session?.kind === "pqc") {
+      clearSession();
+      return;
+    }
     markSessionDisconnected(window.localStorage);
     evmBridge.explicitDisconnect();
     setEvmConnectError("");
@@ -1244,7 +1253,7 @@ export function App() {
         {page === "activity" && <ActivityPage networkMode={networkMode} filter={filter} setFilter={setFilter} rows={filteredActivity} />}
       </main>
       <GlobalNotifications notices={transactionNotices} onDismiss={dismissGlobalNotice} />
-      <ConnectDialog open={connectOpen} onClose={() => { evmBridge.cancelConnection(); setWalletConnectPending(null); setConnectOpen(false); }} onCancelMatrix={cancelMatrixSignIn} onMatrixSelected={() => setActiveSessionKind(window.localStorage, "matrix")} onConnected={(next) => { setWalletConnectPending(null); setSession(next); if (next.kind === "matrix") setPendingMatrixConnection(null); }} onConnectionPendingChange={setWalletConnectPending} onEvmConnectRequested={async () => {
+      <ConnectDialog open={connectOpen} pqcScope={network.pqcScope} onClose={() => { evmBridge.cancelConnection(); setWalletConnectPending(null); setConnectOpen(false); }} onCancelMatrix={cancelMatrixSignIn} onMatrixSelected={() => setActiveSessionKind(window.localStorage, "matrix")} onConnected={(next) => { setWalletConnectPending(null); setSession(next); if (next.kind === "matrix") setPendingMatrixConnection(null); }} onConnectionPendingChange={setWalletConnectPending} onEvmConnectRequested={async () => {
         setActiveSessionKind(window.localStorage, "evm");
         setWalletConnectPending("evm");
         setEvmConnectError("");

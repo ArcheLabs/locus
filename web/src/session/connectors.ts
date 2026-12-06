@@ -120,6 +120,7 @@ async function solanaAccounts(): Promise<BrowserAccountOption[]> {
 }
 
 export async function listBrowserAccounts(kind: SessionKind): Promise<BrowserAccountOption[]> {
+  if (kind === "pqc") throw new Error("PQC wallets use an encrypted backup.");
   if (kind === "matrix") throw new Error("Matrix uses its login dialog rather than a browser wallet account picker.");
   if (kind === "evm") return evmAccounts();
   if (kind === "polkadot") return (await polkadotAccounts()).map(({ option }) => option);
@@ -194,6 +195,7 @@ async function connectSolana(selectedId: string): Promise<LocusWebSession> {
 }
 
 export async function connectBrowserSession(kind: SessionKind, selectedId: string): Promise<LocusWebSession> {
+  if (kind === "pqc") throw new Error("PQC wallets use an encrypted backup.");
   if (kind === "matrix") throw new Error("Matrix sessions must be created through the Matrix login dialog.");
   if (kind === "evm") return connectEvm(selectedId);
   if (kind === "polkadot") return connectPolkadot(selectedId);
@@ -202,6 +204,7 @@ export async function connectBrowserSession(kind: SessionKind, selectedId: strin
 
 /** Restore only an account that a wallet has already exposed to this origin. */
 export async function restoreBrowserSession(kind: Exclude<SessionKind, "matrix">, selectedId: string): Promise<LocusWebSession> {
+  if (kind === "pqc") throw new Error("Unlock the PQC wallet from its encrypted backup.");
   if (kind === "evm") {
     const provider = browserWindow().ethereum;
     if (!provider) throw new Error("The saved EVM wallet is not available.");
