@@ -52,6 +52,9 @@ jobs:
       - name: Verify Ownership Matrix adapter boundary
         run: ./scripts/check-ownership-adapter-boundary.sh
 
+      - name: Test encrypted PQC backups
+        run: node --experimental-strip-types --test web/tests/pqc-key-backup.test.mjs
+
       - name: Build web client
         run: npm run build:web
 
