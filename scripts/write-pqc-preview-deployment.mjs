@@ -39,10 +39,11 @@ if (
 ) {
   throw new Error("The deployment receipt and artifact must identify a finalized MiniJAM service with ABI version 1.");
 }
-if (
-  genesisHash.toLowerCase() !== active.genesisHash.toLowerCase() ||
-  serviceId === active.serviceId || serviceKey.toLowerCase() === active.serviceKey.toLowerCase()
-) {
+if (genesisHash.toLowerCase() !== active.genesisHash.toLowerCase() ||
+    networkDomain.toLowerCase() !== genesisHash.toLowerCase()) {
+  throw new Error("The deployment receipt must match the Locus TestNet genesis and network domain.");
+}
+if (serviceId === active.serviceId || serviceKey.toLowerCase() === active.serviceKey.toLowerCase()) {
   throw new Error("The preview must have a separate service ID and key on the Locus TestNet.");
 }
 const descriptor = {
