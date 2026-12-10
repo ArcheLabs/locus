@@ -2,7 +2,7 @@ import type { Ownership } from "@archelabs/locus";
 import type { OwnershipSession } from "@archelabs/locus";
 import type { LocusClient } from "@archelabs/locus";
 
-export type SessionKind = "matrix" | "evm" | "polkadot" | "solana";
+export type SessionKind = "matrix" | "evm" | "polkadot" | "solana" | "pqc";
 
 export type AccountAuthorizationState =
   | "NOT_STARTED" | "PREPARING" | "SUBMITTING" | "QUEUED" | "CONFIRMING"
@@ -45,6 +45,7 @@ export type LocusWebSession = {
   label: string;
   address: string;
   connectionId?: string;
+  pqcScope?: string;
   access?: SessionAccessController;
   matrix?: {
     userId: string;

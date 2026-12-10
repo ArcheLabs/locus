@@ -19,6 +19,7 @@ export function NetworkProvider({ children }: PropsWithChildren) {
   const [deployment, setDeployment] = useState<NetworkContextValue["deployment"]>(null);
   const [protocolClient, setProtocolClient] = useState<NetworkContextValue["protocolClient"]>(null);
   const [locus, setLocus] = useState<NetworkContextValue["locus"]>(null);
+  const [pqcScope, setPqcScope] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
   const generation = useRef(0);
 
@@ -49,6 +50,7 @@ export function NetworkProvider({ children }: PropsWithChildren) {
     setDeployment(null);
     setProtocolClient(null);
     setLocus(null);
+    setPqcScope(null);
     if (!network.backendUrl || !network.deploymentUrl) {
       setStatus("unconfigured");
       setError(new NetworkBootstrapError("DEPLOYMENT_UNAVAILABLE", `${network.label} deployment is not configured.`));
@@ -60,6 +62,7 @@ export function NetworkProvider({ children }: PropsWithChildren) {
         setDeployment(result.deployment);
         setProtocolClient(result.protocolClient);
         setLocus(result.locus);
+        setPqcScope(result.pqcScope);
         setStatus("ready");
       })
       .catch((cause) => {
@@ -76,10 +79,14 @@ export function NetworkProvider({ children }: PropsWithChildren) {
   const switchNetwork = useCallback((next: LocusNetworkId) => {
     if (!isNetworkId(next)) return;
     window.localStorage.setItem(NETWORK_STORAGE_KEY, next);
+    setPqcScope(null);
     setNetworkId(next);
     setRetry((value) => value + 1);
   }, []);
-  const reconnect = useCallback(() => setRetry((value) => value + 1), []);
+  const reconnect = useCallback(() => {
+    setPqcScope(null);
+    setRetry((value) => value + 1);
+  }, []);
   const value = useMemo<NetworkContextValue>(() => ({
     mode,
     networkId,
@@ -87,12 +94,13 @@ export function NetworkProvider({ children }: PropsWithChildren) {
     network: config?.networks[networkId] ?? null,
     deployment,
     protocolClient,
+    pqcScope,
     locus,
     status,
     error,
     switchNetwork,
     reconnect,
-  }), [config, deployment, error, locus, mode, networkId, protocolClient, reconnect, status, switchNetwork]);
+  }), [config, deployment, error, locus, mode, networkId, pqcScope, protocolClient, reconnect, status, switchNetwork]);
 
   return <NetworkContext.Provider value={value}>{children}</NetworkContext.Provider>;
 }

@@ -23,7 +23,7 @@ export type RuntimeNetworkConfig = {
   networks: Record<LocusNetworkId, RuntimeNetwork>;
 };
 
-export type DeploymentDescriptor = JamDeployment;
+export type DeploymentDescriptor = JamDeployment & { cryptoCapabilities?: unknown };
 
 export class NetworkBootstrapError extends Error {
   readonly category: NetworkErrorCategory;
@@ -44,6 +44,7 @@ export type NetworkContextValue = {
   network: RuntimeNetwork | null;
   deployment: DeploymentDescriptor | null;
   protocolClient: JamScriptClient | null;
+  pqcScope: string | null;
   locus: LocusClient | null;
   status: NetworkStatus;
   error: NetworkBootstrapError | null;

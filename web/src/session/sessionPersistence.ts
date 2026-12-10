@@ -9,6 +9,11 @@ export function setActiveSessionKind(storage: Pick<Storage, "setItem">, kind: Lo
 }
 
 export function persistWalletSession(storage: Pick<Storage, "setItem" | "removeItem">, session: LocusWebSession): void {
+  if (session.kind === "pqc") {
+    storage.removeItem(ACTIVE_SESSION_KIND_KEY);
+    storage.removeItem(WALLET_SESSION_KEY);
+    return;
+  }
   setActiveSessionKind(storage, session.kind);
   if (session.kind === "matrix") {
     storage.removeItem(WALLET_SESSION_KEY);

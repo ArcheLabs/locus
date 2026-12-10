@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAppKit } from "@reown/appkit/react";
+import { canUnlockPqcWallet, unlockPqcWallet } from "./pqcSession.js";
+import { PqcBackupDialog } from "./PqcBackupDialog.js";
 import { Modal } from "../components/Modal.js";
 import { IdentityOption } from "../components/IdentityOption.js";
 import { connectBrowserSession, connectorInfo, hasSolanaWallet, listBrowserAccounts, type BrowserAccountOption } from "./connectors.js";
 import type { LocusWebSession, SessionKind } from "./types.js";
 import { MatrixLoginDialog } from "../matrix/MatrixLoginDialog.js";
 import { readStoredMatrixSession, restoreMatrixSession, type MatrixConnected } from "../matrix/MatrixConnector.js";
-import { Wallet, X } from "lucide-react";
+import { Shield, Wallet, X } from "lucide-react";
 import { ActionButton } from "../components/ActionButton.js";
 import { SelectField } from "../components/SelectField.js";
 import { useI18n } from "../i18n/I18nProvider.js";
@@ -23,6 +25,7 @@ type Props = {
   evmAccountAvailable?: boolean;
   evmError?: string;
   locus: import("@archelabs/locus").LocusClient | null;
+  pqcScope?: string | null;
   initialMatrixConnection?: MatrixConnected | null;
 };
 
@@ -43,8 +46,14 @@ function available(kind: SessionKind): boolean {
   return true;
 }
 
-export function ConnectDialog({ open, onClose, onCancelMatrix, onMatrixSelected, onConnected, onConnectionPendingChange, onEvmConnectRequested, onEvmConnectCancelled, evmError = "", evmAccountAvailable = false, locus, initialMatrixConnection = null }: Props) {
+export function ConnectDialog({ open, onClose, onCancelMatrix, onMatrixSelected, onConnected, onConnectionPendingChange, onEvmConnectRequested, onEvmConnectCancelled, evmError = "", evmAccountAvailable = false, locus, pqcScope, initialMatrixConnection = null }: Props) {
   const { t, text } = useI18n();
+  const [pqcOpen, setPqcOpen] = useState(false);
+  const currentPqcScope = useRef(pqcScope);
+  currentPqcScope.current = pqcScope;
+  useEffect(() => {
+    if (!open) setPqcOpen(false);
+  }, [open]);
   const [connecting, setConnecting] = useState<SessionKind | null>(null);
   const [error, setError] = useState("");
   const [accountOptions, setAccountOptions] = useState<BrowserAccountOption[]>([]);
@@ -255,7 +264,7 @@ export function ConnectDialog({ open, onClose, onCancelMatrix, onMatrixSelected,
 
   return (
     <>
-    <Modal open={open && !matrixOpen && !initialMatrixConnection} title={t("common.connect")} onClose={closeConnectDialog}>
+    <Modal open={open && !pqcOpen && !matrixOpen && !initialMatrixConnection} title={t("common.connect")} onClose={closeConnectDialog}>
       <p className="modal-lead">{t("ui.chooseOwnership")}</p>
       <div className="connect-options">
         {displayOptions.map((entry) => (
@@ -292,8 +301,18 @@ export function ConnectDialog({ open, onClose, onCancelMatrix, onMatrixSelected,
       {waitingForEvm && <ActionButton className="cancel-wallet-connect" variant="tertiary" size="small" icon={X} onClick={cancelEvmRequest}>{t("ui.cancelWalletConnect")}</ActionButton>}
       {(error || evmError) && <div className="transaction-error" role="alert">{text(error || evmError)}</div>}
       {continueWithNewMatrixDevice && <ActionButton variant="primary" fullWidth onClick={() => { setSavedMatrixConnection(null); onClose(); setMatrixOpen(true); }}>{t("ui.newMatrixDevice")}</ActionButton>}
+      <ActionButton variant="tertiary" icon={Shield} disabled={connecting !== null || waitingForEvm} onClick={() => setPqcOpen(true)}>{text("PQC wallet backup")}</ActionButton>
       <p className="modal-note">{t("ui.connectOwnershipNote")}</p>
     </Modal>
+    {open && pqcOpen && <PqcBackupDialog onClose={() => setPqcOpen(false)} onUnlock={pqcScope && locus && canUnlockPqcWallet() ? async (seed, subjectId) => {
+      const session = await unlockPqcWallet(seed, pqcScope, locus, subjectId);
+      if (currentPqcScope.current !== pqcScope) {
+        session.cleanup?.();
+        throw new Error("The active deployment changed");
+      }
+      onConnected(session);
+      closeConnectDialog();
+    } : undefined} />}
     <MatrixLoginDialog open={matrixOpen} onClose={() => setMatrixOpen(false)} onCancel={onCancelMatrix} onConnected={(session) => { onConnected(session); setMatrixOpen(false); onClose(); }} locus={locus} initialConnection={savedMatrixConnection ?? initialMatrixConnection} />
     </>
   );

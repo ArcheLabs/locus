@@ -1,4 +1,4 @@
-import { Hash, Mail } from "lucide-react";
+import { Hash, Mail, Shield } from "lucide-react";
 import { SiGithub, SiMatrix, SiPolkadot, SiTelegram } from "react-icons/si";
 import solanaMark from "../assets/brands/solana.svg";
 import type { SessionKind } from "../session/types.js";
@@ -21,6 +21,8 @@ export function IdentityIcon({ kind, size = 24, className = "" }: IdentityIconPr
   const classes = iconClass(kind, className);
   const iconStyle = { width: iconSize, height: iconSize };
   switch (kind) {
+    case "pqc":
+      return <Shield className={classes} size={iconSize} style={iconStyle} aria-hidden="true" />;
     case "matrix":
       return <SiMatrix className={classes} size={iconSize} style={iconStyle} aria-hidden="true" />;
     case "telegram":

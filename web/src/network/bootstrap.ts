@@ -1,12 +1,13 @@
 import { asWorkRpc, FetchRpcTransport, JamScriptClient } from "@jamscript/client";
 import { LocusClient } from "@archelabs/locus";
+import { verifyPqcCapability } from "./pqcCapability.js";
 import { loadDeploymentDescriptor } from "./config.js";
 import { NetworkBootstrapError, type RuntimeNetwork } from "./types.js";
 
 export async function bootstrapNetwork(
   network: RuntimeNetwork,
   fetchImpl: typeof fetch = fetch,
-): Promise<{ deployment: NonNullable<Awaited<ReturnType<typeof loadDeploymentDescriptor>>>; protocolClient: JamScriptClient; locus: LocusClient }> {
+): Promise<{ deployment: NonNullable<Awaited<ReturnType<typeof loadDeploymentDescriptor>>>; protocolClient: JamScriptClient; locus: LocusClient; pqcScope: string | null }> {
   if (!network.backendUrl) {
     throw new NetworkBootstrapError("DEPLOYMENT_UNAVAILABLE", "This network is not configured yet.");
   }
@@ -46,5 +47,6 @@ export async function bootstrapNetwork(
       error,
     );
   }
-  return { deployment, protocolClient, locus: new LocusClient(protocolClient) };
+  const pqcScope = await verifyPqcCapability(deployment, workRpc);
+  return { deployment, protocolClient, locus: new LocusClient(protocolClient), pqcScope };
 }
