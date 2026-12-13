@@ -1,5 +1,4 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type PropsWithChildren } from "react";
-import { useAppKitTheme } from "@reown/appkit/react";
 import { parseThemePreference, resolveTheme, THEME_STORAGE_KEY, type ResolvedTheme, type ThemePreference } from "./theme.js";
 
 type ThemeContextValue = {
@@ -23,7 +22,6 @@ export function ThemeProvider({ children }: PropsWithChildren) {
   const [preference, setPreferenceState] = useState<ThemePreference>(readPreference);
   const [systemDark, setSystemDark] = useState(systemPrefersDark);
   const resolvedTheme = resolveTheme(preference, systemDark);
-  const { setThemeMode } = useAppKitTheme();
 
   const setPreference = useCallback((next: ThemePreference) => {
     setPreferenceState(next);
@@ -49,9 +47,6 @@ export function ThemeProvider({ children }: PropsWithChildren) {
     if (colorMeta) colorMeta.content = resolvedTheme === "dark" ? "#0c0d10" : "#f8f9fc";
   }, [resolvedTheme]);
 
-  useEffect(() => {
-    setThemeMode(resolvedTheme);
-  }, [resolvedTheme, setThemeMode]);
 
   const value = useMemo(() => ({ preference, resolvedTheme, setPreference }), [preference, resolvedTheme, setPreference]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
-import { createRoot } from "react-dom/client";
+import { Sidebar } from "../src/components/Sidebar.js";
+import { MobileNavigation } from "../src/components/MobileNavigation.js";
+import { routeFromPath, pathForRoute, type AppRoute } from "../src/navigation/routes.js";
+import { Vault, vaultKey } from "./Vault.js";
 import { nativeGateway, nativeWallet, type NativeAbi, type NativeStatus } from "@jamscript/client/native";
 import { formatUnits, parseUnits } from "../../sdk/src/amount.js";
-import { I18nProvider, useI18n } from "../src/i18n/I18nProvider.js";
+import { useI18n } from "../src/i18n/I18nProvider.js";
 import { AssetIcon } from "../src/components/AssetIcon.js";
 import { AssetAmountInput } from "../src/components/AssetAmountInput.js";
 import { ActionButton } from "../src/components/ActionButton.js";
@@ -17,7 +20,7 @@ type Asset = {
 };
 declare const __LOCUS_NATIVE__: { service: number; abi: NativeAbi & {codeHash:string}; issuer:string; assets: Asset[] };
 const { service, abi, issuer, assets } = __LOCUS_NATIVE__;
-const gateway = nativeGateway("http://127.0.0.1:8787", service, abi.codeHash);
+const gateway = nativeGateway(location.origin, service, abi.codeHash);
 type Wallet = ReturnType<typeof nativeWallet>;
 const word = (s:string) => "0x" + Array.from(new TextEncoder().encode(s), x => x.toString(16).padStart(2,"0")).join("").padEnd(64,"0");
 
@@ -37,7 +40,7 @@ function icon(a: Asset) {
   }}}/>;
 }
 
-function App() {
+export function Application() {
   const { language, t } = useI18n();
   const tr = (en:string, zh:string) => language === "zh-Hans" ? zh : en;
   const [wallet,setWallet] = useState<Wallet>();
@@ -70,13 +73,44 @@ function App() {
     catch { setSlot(0); setError(unavailable); }
     finally { setBusy(false); }
   }
-  function create(kind:"ml-dsa-65"|"ed25519") {
-    const seed = crypto.getRandomValues(new Uint8Array(32));
-    const current = nativeWallet(seed,kind,"dual-v1");
-    seed.fill(0);
+  const routes: AppRoute[] = ["assets","send","activity"];
+  const current = () => {
+    const route = routeFromPath(location.pathname,"/");
+    return routes.includes(route) ? route : "assets";
+  };
+  const [page,setPage] = useState(current);
+  const [ids,setIds] = useState<string[]>([]);
+  const historyKey = (address:string) => ["jam",service,abi.codeHash,address].join(".");
+  function navigate(route: AppRoute) {
+    if (!routes.includes(route)) return;
+    history.pushState(null,"",pathForRoute(route,"/"));
+    setPage(route);
+  }
+  function open(current:Wallet) {
     setWallet(current);
+    setIds((localStorage.getItem(historyKey(current.address)) ?? "").split(",").filter(id=>/^[a-f0-9]{64}$/.test(id)));
     void load(current);
   }
+  function lock(){
+    wallet?.lock();
+    location.reload();
+  }
+  function backup(){
+    const data=localStorage.getItem(vaultKey);
+    if(!wallet || !data || JSON.parse(data).address!==wallet.address) return;
+    const link=document.createElement("a");
+    link.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));
+    link.download="locus-jam-"+wallet.address.slice(0,12)+".json";
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  }
+  useEffect(()=>{
+    const pop=()=>setPage(current());
+    const changed=(e:StorageEvent)=>{if(!e.key || e.key===vaultKey) location.reload();};
+    window.addEventListener("popstate",pop);
+    window.addEventListener("storage",changed);
+    return ()=>{window.removeEventListener("popstate",pop);window.removeEventListener("storage",changed);};
+  },[]);
   useEffect(() => () => wallet?.lock(), [wallet]);
 
   async function send() {
@@ -90,6 +124,9 @@ function App() {
       const packet = wallet.sign(abi,service,BigInt(row.nonce),"transfer",args);
       const tx = await gateway.submit("transfer",args,packet);
       setEvent(tx);
+      const recent=[tx.id,...ids.filter(id=>id!==tx.id)].slice(0,30);
+      setIds(recent);
+      localStorage.setItem(historyKey(wallet.address),recent.join(","));
       await new Promise<void>((resolve,reject) => {
         gateway.subscribe(tx.id, status => {
           setEvent(status);
@@ -104,23 +141,31 @@ function App() {
     } finally { setBusy(false); }
   }
 
-  return <main className="native-locus">
-    <header><strong>Locus</strong><span>JAM · DevNet #{service}</span></header>
-    {!wallet ? <section className="native-connect">
-      <ShieldCheck size={44}/><h1>{tr("Create a temporary wallet","创建临时钱包")}</h1>
-      <p>{tr("Demo assets only. Reloading removes this key.","仅用于演示资产，刷新页面会清除密钥。")}</p>
-      <ActionButton variant="primary" fullWidth onClick={()=>create("ml-dsa-65")}>ML-DSA-65</ActionButton>
-      <ActionButton fullWidth onClick={()=>create("ed25519")}>Ed25519</ActionButton>
-    </section> : <>
+  const lockButton = wallet && <ActionButton size="small" onClick={lock}>{tr("Lock","锁定")}</ActionButton>;
+  return <div className="app-shell" data-locus-mode="jamixir">
+    <Sidebar page={page} visibleRoutes={routes} navigateToPage={navigate}/>
+    <MobileNavigation route={page} visibleRoutes={routes} homeHref="/" onHome={()=>navigate("assets")} onNavigate={navigate}>{lockButton}</MobileNavigation>
+    <main className="main">
+    <header className="topbar">{lockButton}</header>
+    <div className="native-locus">
+    <header><strong>{t(page==="send"?"common.send":page==="activity"?"common.activity":"common.assets")}</strong><span>Jamixir · DevNet #{service}</span></header>
+    {!wallet ? <Vault open={open}/> : <>
       <section className="native-id">
         <strong>{wallet.address.startsWith("0x05")?"ML-DSA-65":"Ed25519"}</strong>
         <code data-address={wallet.address}>{wallet.address}</code>
+        <ActionButton size="small" onClick={backup}>{tr("Back up wallet","备份钱包")}</ActionButton>
         <ActionButton size="small" icon={Copy} onClick={async()=>{await navigator.clipboard.writeText(wallet.address);setCopied(true);}}>
           {copied?t("common.copied"):t("common.copy")}
         </ActionButton>
       </section>
       {error && <p role="alert">{error}</p>}
-      <div className="native-grid">
+      {page==="activity" ? <section className="jam-history">
+        {!ids.length && <p>{tr("No transfers on this device.","此设备暂无转账。")}</p>}
+        {ids.map(id=><button key={id} className="native-row" onClick={async()=>{
+          setError("");setEvent(undefined);
+          try {setEvent(await gateway.status(id));} catch {setError(unavailable);}
+        }}><code>{id}</code></button>)}
+      </section> : <div className={"native-grid jam-"+page}>
         <section><header><h2>{t("common.assets")}</h2>
           <ActionButton icon={RefreshCw} disabled={busy} size="small" onClick={()=>load(wallet)}>{tr("Refresh","刷新")}</ActionButton>
         </header>
@@ -128,7 +173,7 @@ function App() {
           <h3>{group==="crypto"?t("common.crypto"):t("common.equities")}</h3>
           {assets.filter(a=>a.category===group).map(a=>
             <button key={a.key} data-asset={a.key} disabled={busy} className="native-row" aria-pressed={selected===a}
-              onClick={()=>{select(a);setAmount("");}}>
+              onClick={()=>{select(a);setAmount("");if(page==="assets")navigate("send");}}>
               {icon(a)}<strong>{a.symbol}</strong><span>{slot?formatUnits(balance(a),a.decimals):"—"}</span>
             </button>)}
         </div>)}
@@ -139,15 +184,15 @@ function App() {
             label={t("common.amount")} selector={<strong>{selected.symbol}</strong>} disabled={busy}
             onMax={()=>setAmount(formatUnits(balance(selected),selected.decimals))}/>
           <ActionButton variant="primary" fullWidth icon={ArrowUpRight} loading={busy} disabled={!canSend} onClick={send}>{t("common.send")}</ActionButton>
+          <p>{slot ? "Finalized #"+slot : "—"} · {tr("Demo assets only","仅限演示资产")}</p>
+        </section>
+      </div>}
           {event && <div className="native-receipt" data-status={event.state} role="status">
             <strong>{event.state==="finalized" ? (event.wroteState ? tr("Transfer confirmed","转账已确认") : tr("No transfer","未发生转账")) : event.state}</strong>
             <code>{event.id}</code>
             <ActionButton size="small" disabled={busy} onClick={()=>gateway.status(event.id).then(setEvent).catch(()=>setError(unavailable))}>{t("common.retryStatus")}</ActionButton>
           </div>}
-          <p>{slot ? "Finalized #"+slot : "—"} · {tr("Demo assets only","仅限演示资产")}</p>
-        </section>
-      </div>
     </>}
-  </main>;
+    </div></main>
+  </div>;
 }
-createRoot(document.getElementById("root")!).render(<I18nProvider><App/></I18nProvider>);

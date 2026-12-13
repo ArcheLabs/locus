@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { Settings } from "lucide-react";
 import { Modal } from "./Modal.js";
 import { useTheme } from "../theme/ThemeProvider.js";
-import { useNetwork } from "../network/NetworkProvider.js";
+import { NetworkContext } from "../network/context.js";
 import { useI18n, type Language } from "../i18n/I18nProvider.js";
 import { SelectField } from "./SelectField.js";
 
@@ -21,7 +21,8 @@ export function SettingsButton() {
 
 export function SettingsFields({ mobile = false }: { mobile?: boolean }) {
   const { preference, setPreference } = useTheme();
-  const { mode, config, networkId, switchNetwork } = useNetwork();
+  const network = useContext(NetworkContext);
+  const config = network?.config;
   const { language, setLanguage, t } = useI18n();
   const networkOptions = config ? Object.entries(config.networks) : [];
   const networkLabel = (id: string, original: string) => id === "local" ? t("common.local")
@@ -38,9 +39,9 @@ export function SettingsFields({ mobile = false }: { mobile?: boolean }) {
         { value: "dark", label: t("common.dark") },
       ]} />
     </div>
-    {mode === "network" && <div className="settings-field">
+    {network?.mode === "network" && <div className="settings-field">
       <span>{t("common.network")}</span>
-      <SelectField value={config ? networkId : undefined} disabled={!config || networkOptions.length === 0} onValueChange={(value) => switchNetwork(value as typeof networkId)} aria-label={t("settings.chooseNetwork")} placeholder={!config ? t("common.loading") : undefined} options={networkOptions.map(([id, entry]) => ({ value: id, label: networkLabel(id, entry.label) }))} />
+      <SelectField value={config ? network.networkId : undefined} disabled={!config || networkOptions.length === 0} onValueChange={(value) => network.switchNetwork(value as typeof network.networkId)} aria-label={t("settings.chooseNetwork")} placeholder={!config ? t("common.loading") : undefined} options={networkOptions.map(([id, entry]) => ({ value: id, label: networkLabel(id, entry.label) }))} />
     </div>}
     <div className="settings-field">
       <span>{t("common.language")}</span>

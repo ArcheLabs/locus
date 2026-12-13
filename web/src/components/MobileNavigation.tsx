@@ -16,7 +16,8 @@ const items: Array<{ route: MobileNavRoute; label: string; icon: typeof Coins }>
   { route: "activity", label: "Activity", icon: Activity },
 ];
 
-export function MobileNavigation({ route, children, homeHref, onHome, onNavigate }: {
+export function MobileNavigation({ route, children, homeHref, onHome, onNavigate, visibleRoutes }: {
+  visibleRoutes?: AppRoute[];
   route: AppRoute;
   children: ReactNode;
   homeHref: string;
@@ -52,7 +53,7 @@ export function MobileNavigation({ route, children, homeHref, onHome, onNavigate
           <button type="button" className="mobile-navigation-back" onClick={() => setShowSettings(false)}><ArrowLeft size={17} aria-hidden="true" />{t("common.back")}</button>
           <SettingsFields mobile />
         </div> : <nav className="mobile-navigation-items" aria-label={t("common.primaryNavigation")}>
-          {items.map(({ route: itemRoute, label, icon: Icon }) => {
+          {items.filter(item => !visibleRoutes || visibleRoutes.includes(item.route)).map(({ route: itemRoute, label, icon: Icon }) => {
             const active = itemRoute === route || (itemRoute === "liquidity" && route === "liquidity-new");
             return <Dialog.Close asChild key={itemRoute}>
               <button type="button" className="mobile-navigation-item" aria-current={active ? "page" : undefined} onClick={() => onNavigate(itemRoute)}>

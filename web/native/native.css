@@ -30,3 +30,17 @@
   .native-id code { order:3; min-width:100%; }
   .native-id { justify-content:space-between; }
 }
+.native-locus { width:100%; margin:0 auto; }
+.native-locus .native-connect {margin:6vh auto; gap:12px}
+.native-connect input {margin:0; font:inherit}
+.native-connect label {cursor:pointer}
+.jam-kinds {display:flex; gap:5px; padding:4px; width:100%; background:var(--surface-muted); border-radius:14px}
+.jam-kinds button, .jam-open {border:0; border-radius:11px; padding:12px; background:transparent; color:inherit; flex:1; cursor:pointer}
+.jam-kinds button[aria-pressed=true], .jam-open {background:var(--accent);color:white}
+.jam-open {width:100%;font-weight:700}
+.jam-open:disabled {opacity:.48;cursor:default}
+.jam-assets {grid-template-columns:minmax(0,1fr)}
+.jam-assets section:last-child {display:none}
+.jam-history code {overflow-wrap:anywhere;min-width:0}
+.native-locus .native-receipt {margin-top:14px}
+.native-locus .native-id {flex-wrap:wrap}

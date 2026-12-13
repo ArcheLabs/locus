@@ -4,7 +4,6 @@ import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import { formatLocusId, formatUnits, ownershipKey, parseUnits, toHex, type LocusClient, type Ownership } from "@archelabs/locus";
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CirclePlus, Coins, Droplets, History, List, ListFilter, RefreshCw, Search, Send, Shapes, Sparkles, TrendingUp, X } from "lucide-react";
-import { SiGithub } from "react-icons/si";
 import { useNetwork } from "./network/NetworkProvider.js";
 import { loadAssetBalance, loadAssetIds, loadAssetMetadataForId, loadCuratedCatalog, displayAmount, displayAssetAmount, formatAssetListAmount, type AssetMetadata, type AssetView, type CuratedCatalog } from "./locus/assets.js";
 import { type LiquidityScope } from "./locus/liquidity/liquidityTypes.js";
@@ -29,7 +28,7 @@ import { AssetPicker } from "./locus/AssetPicker.js";
 import { Modal } from "./components/Modal.js";
 import { AccountMenu } from "./components/AccountMenu.js";
 import { MobileNavigation } from "./components/MobileNavigation.js";
-import { SettingsButton } from "./components/SettingsPanel.js";
+import { Sidebar } from "./components/Sidebar.js";
 import { ActionButton } from "./components/ActionButton.js";
 import { GlobalNotifications, type GlobalTransactionNotice } from "./components/GlobalNotifications.js";
 import { GlobalNotificationProvider } from "./components/GlobalNotificationContext.js";
@@ -49,7 +48,6 @@ import { useAppKit, useAppKitAccount, useAppKitProvider, useDisconnect } from "@
 import type { Eip1193Provider } from "@jamscript/client";
 import type { SessionKind } from "./session/types.js";
 import { OwnershipInput } from "./locus/OwnershipInput.js";
-import { LOCUS_GITHUB_URL, ARCHELABS_X_URL, MINI_GENESIS_URL } from "./navigation/links.js";
 import { useI18n } from "./i18n/I18nProvider.js";
 import { resolveAssetBalanceUiState } from "./i18n/i18nLogic.js";
 import { validatePositiveAmount, validateRecipientText } from "./forms/validation.js";
@@ -1201,26 +1199,7 @@ export function App() {
   return (
     <GlobalNotificationProvider onNotify={notify}>
     <div className="app-shell" data-locus-mode={network.mode}>
-      <aside className="sidebar">
-        <a className="brand" href={pathForRoute("assets", import.meta.env.BASE_URL)} aria-label={t("common.home")} onClick={(event) => { event.preventDefault(); navigateToPage("assets"); }}>Locus</a>
-        <nav aria-label={t("common.primaryNavigation")}>
-          {visibleRoutes.map((entry) => (
-            <button type="button" className={page === entry || (entry === "liquidity" && page === "liquidity-new") ? "nav-item active" : "nav-item"} key={entry} aria-current={page === entry || (entry === "liquidity" && page === "liquidity-new") ? "page" : undefined} onClick={() => navigateToPage(entry)}>
-              <span className="nav-icon" aria-hidden="true">{entry === "send" ? <Send size={17} /> : entry === "assets" ? <Coins size={17} /> : entry === "swap" ? <ArrowLeftRight size={17} /> : entry === "liquidity" ? <Droplets size={17} /> : <History size={17} />}</span><span className="nav-label">{t(`common.${entry === "liquidity-new" ? "liquidity" : entry}` as "common.assets" | "common.send" | "common.swap" | "common.liquidity" | "common.activity")}</span>
-            </button>
-          ))}
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="sidebar-footer-row">
-            <nav className="sidebar-social-links" aria-label={t("common.links")}>
-              <a href={LOCUS_GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label={t("common.github")} title={t("common.github")}><SiGithub size={18} aria-hidden="true" /></a>
-              <a href={ARCHELABS_X_URL} target="_blank" rel="noopener noreferrer" aria-label={t("common.onX")} title={t("common.onX")}><span aria-hidden="true">𝕏</span></a>
-              <a className="sidebar-mini-link" href={MINI_GENESIS_URL} target="_blank" rel="noopener noreferrer" aria-label={t("common.mini")} title={t("common.mini")}><span className="sidebar-mini-mark">$MINI</span></a>
-            </nav>
-            <SettingsButton />
-          </div>
-        </div>
-      </aside>
+      <Sidebar page={page} visibleRoutes={visibleRoutes} navigateToPage={navigateToPage} />
 
       <MobileNavigation route={page} homeHref={pathForRoute("assets", import.meta.env.BASE_URL)} onHome={() => navigateToPage("assets")} onNavigate={navigateToPage}>
             <AccountMenu pqcLocus={network.pqcScope ? locus : null} pqcControllerEnabled={canPerformAuthorizedAction()} session={session} lifecycle={lifecycle} restoreError={restoreError} pendingKind={walletConnectPending} onConnect={openConnect} onSwitchAccount={openAccountSwitch} switchingAccount={switchingAccount} onDisconnect={disconnectSession} onRemoveMatrixDevice={() => signOutMatrix()} authorizationState={accountAuthorizationState} identityState={access?.identity} authorizationError={accountAuthorizationError} onRetryAuthorization={() => void retryAuthorization()} />

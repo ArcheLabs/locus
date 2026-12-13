@@ -25,10 +25,14 @@ execFileSync(process.execPath,[join(root,"web/node_modules/typescript/bin/tsc"),
 const outdir = join(work, "public");
 await mkdir(outdir, {recursive:true});
 await build({
-  entryPoints: [join(root, "web/native/main.tsx")], outdir, bundle: true, jsx: "automatic",
+  entryPoints: [join(root, "web/src/main.tsx")],
+  plugins: [{name:"jamixir",setup(builder){
+    builder.onResolve({filter:/^\.\/application\.js$/}, args =>
+      args.importer === join(root,"web/src/main.tsx") ? {path:join(root,"web/native/main.tsx")} : undefined);
+  }}], outdir, bundle: true, jsx: "automatic",
   nodePaths: [join(root, "web/node_modules")], loader: {".svg":"dataurl"},
   alias: {"@jamscript/client/native": join(jam, "packages/client/dist/native.js")},
-  define: {__LOCUS_NATIVE__: JSON.stringify({abi, service:receipt.service, ...catalog}),
+  define: {"import.meta.env.DEV":"false", "import.meta.env.BASE_URL": JSON.stringify("/"), __LOCUS_NATIVE__: JSON.stringify({abi, service:receipt.service, ...catalog}),
            "process.env.NODE_ENV": '"production"'},
 });
 await writeFile(join(outdir, "index.html"), `<!doctype html><html lang="en"><head>
