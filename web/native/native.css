@@ -1,0 +1,32 @@
+.native-locus { max-width: 940px; margin:auto; padding: 32px 20px 64px; }
+.native-locus header, .native-id, .native-row { display:flex; align-items:center; gap:12px; }
+.native-locus header { justify-content:space-between; }
+.native-locus > header > strong { font-size:26px; letter-spacing:-1px; }
+.native-locus > header span { font-size:12px; color:var(--accent); background:var(--accent-soft); padding:8px 12px; border-radius:20px; }
+.native-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start; }
+.native-locus section { background:var(--surface); border:1px solid var(--border); padding:22px; border-radius:22px; box-shadow:0 12px 32px var(--shadow); min-width:0; }
+.native-locus .native-connect { display:grid; justify-items:center; gap:14px; margin:12vh auto; max-width:430px; padding:36px 28px; text-align:center; }
+.native-connect > svg { color:var(--accent); }
+.native-locus h1,.native-locus h2 { margin:0; font-size:22px; }
+.native-locus h3,.native-locus p,.native-locus label { color:var(--text-secondary); font-size:13px; }
+.native-locus h3 { margin:18px 8px 6px; }
+.native-locus p { margin:14px 0 0; }
+.native-connect p { margin:0 0 12px; }
+.native-id { margin:24px 0; flex-wrap:wrap; }
+.native-id code { flex:1; min-width:140px; }
+.native-locus code { font-size:13px; overflow-wrap:anywhere; line-height:1.55; }
+.native-row { width:100%; border:1px solid transparent; background:transparent; color:inherit; font-size:15px; padding:10px; border-radius:14px; }
+.native-row[aria-pressed=true],.native-row:hover { background:var(--accent-soft); border-color:var(--accent-border); }
+.native-row span:last-child { margin-left:auto; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.native-grid section:last-child { display:grid; gap:18px; }
+.native-to { display:block; margin-top:8px; font:14px monospace; border:1px solid var(--border-strong); border-radius:12px; padding:14px; width:100%; color:inherit; background:var(--surface-subtle); }
+.native-locus .asset-amount-selector { display:grid; place-items:center; }
+.native-receipt { display:grid; gap:8px; background:var(--surface-muted); padding:14px; border-radius:14px; }
+.native-locus [role=alert] { padding:0 0 12px; color:var(--danger); }
+@media (max-width:740px) {
+  .native-grid { grid-template-columns:minmax(0,1fr); }
+  .native-locus { padding:20px 12px; }
+  .native-locus section { padding:16px; }
+  .native-id code { order:3; min-width:100%; }
+  .native-id { justify-content:space-between; }
+}

@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
 import minijamMark from "../assets/brands/minijam-w.svg";
 import type { AssetView } from "../locus/assets.js";
 
-export function AssetIcon({ asset, size = 40 }: { asset: AssetView; size?: number }) {
+export function AssetIcon({ asset, size = 40 }: { asset: Pick<AssetView, "assetIdHex" | "symbol" | "presentation">; size?: number }) {
   const safeSize = Number.isInteger(size) && size > 0 ? size : 40;
   const { presentation } = asset;
   if (presentation.class === "equity-demo" && presentation.curated) {
