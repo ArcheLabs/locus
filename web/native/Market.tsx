@@ -48,10 +48,10 @@ export function Market({swap,pool,icon,connected,busy,writable,dot,usdt,refresh,
   }
   return <section className="page page--narrow swap-page">
     <div className="card swap-card market">
-      <div className="market-heading"><strong>{swap?t("common.swap"):"DOT / USDT"}</strong>
+      <div className="market-heading"><strong>{direction?"USDT / DOT":"DOT / USDT"}</strong>
         <ActionButton size="small" icon={RefreshCw} disabled={busy} onClick={refresh}>{tr("Refresh","刷新")}</ActionButton></div>
       {!swap && <>
-        <div className="market-stats"><span>{tr("Pool reserves","池内储备")}</span><strong>{pool?show(x)+" DOT · "+show(y)+" USDT":"—"}</strong>
+        <div className="market-stats"><span>{tr("Pool reserves","池内储备")}</span><strong>{pool?<><span>{show(x)} DOT</span> · <span>{show(y)} USDT</span></>:"—"}</strong>
         <span>{tr("My position","我的仓位")}</span><strong>{connected && pool?show(shares)+" LP · "+Number(shares*1000000n/supply)/10000+"%":"—"}</strong></div>
         <SegmentedControl ariaLabel={t("common.liquidity")} options={[{value:"add",label:tr("Add","添加")},{value:"remove",label:tr("Remove","移除")}]}
           value={mode} onValueChange={v=>{change(v);set("");}}/>

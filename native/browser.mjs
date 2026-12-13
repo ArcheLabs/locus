@@ -76,7 +76,7 @@ async function refresh({page},symbol,expected) {
   await page.locator(".identity-trigger:visible").first().waitFor();
   await page.getByRole("button",{name:"Refresh"}).click();
   await page.waitForFunction(([symbol,expected]) =>
-    document.querySelector('[data-asset="'+symbol+'"] > span:last-child')?.textContent === expected,
+    document.querySelector('[data-asset="'+symbol+'"] > .asset-row-balance')?.textContent === expected,
     [symbol,expected]);
 }
 async function send({page},target,amount) {

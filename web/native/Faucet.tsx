@@ -1,3 +1,4 @@
+import {Orbit} from "./Orbit.js";
 import { useEffect, useState } from "react";
 import { Droplet } from "lucide-react";
 import type { nativeGateway } from "@jamscript/client/native";
@@ -68,7 +69,7 @@ export function Faucet({writable,gateway,account,onPaid,scope}:{
     setBusy(false);
   }
   return <section className="jam-faucet">
-    <Droplet size={40} aria-hidden="true"/><h2>100 DOT</h2>
+    <div className="drop-banner"><Orbit/><span><Droplet size={17}/>{tr("DevNet faucet","开发网水龙头")}</span><strong>100 DOT</strong></div>
     <label>{tr("Recipient address","接收地址")}
       <input className="native-to" placeholder="0x…" value={target} disabled={busy}
         onChange={e=>{setTarget(e.target.value.trim().toLowerCase());setId("");setNote("");setConfirmed(false);}}/>

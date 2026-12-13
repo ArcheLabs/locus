@@ -2,7 +2,7 @@ import {Market,type Pool} from "./Market.js";
 import {disconnect,resume} from "./session.js";
 import {Modal} from "../src/components/Modal.js";
 import {ResponsiveSelect} from "../src/components/ResponsiveSelect.js";
-import {Search,Sparkles,Wallet as WalletIcon,Download,Unplug} from "lucide-react";
+import {Search,ArrowRight,ChevronRight,Droplet,Wallet as WalletIcon,Download,Unplug} from "lucide-react";
 import { useEffect, useState } from "react";
 import { Sidebar } from "../src/components/Sidebar.js";
 import { MobileNavigation } from "../src/components/MobileNavigation.js";
@@ -18,7 +18,11 @@ import { ActionButton } from "../src/components/ActionButton.js";
 import { Copy, RefreshCw, ShieldCheck, ArrowUpRight } from "lucide-react";
 import "../src/styles/tokens.css";
 import "../src/styles.css";
+import "../src/styles/responsive.css";
 import "./native.css";
+import "./design.css";
+import {Orbit} from "./Orbit.js";
+import {SiApple,SiNvidia,SiTesla} from "react-icons/si";
 
 type Asset = {
   key: string; symbol: string; name: string; category: "crypto" | "equity-demo";
@@ -42,6 +46,8 @@ async function verifyCatalog() {
 }
 
 function icon(a: Asset,size=40) {
+  const Mark=({AAPL:SiApple,NVDA:SiNvidia,TSLA:SiTesla} as const)[a.symbol as "AAPL"|"NVDA"|"TSLA"];
+  if(a.category==="equity-demo" && Mark)return <span className={"asset-icon stock "+a.key} style={{width:size,height:size}} aria-hidden="true"><Mark size={size*.55}/></span>;
   return <AssetIcon size={size} asset={{assetIdHex:a.assetId,symbol:a.symbol,presentation:{
     class:a.category,curated:true,iconKey:a.icon,badge:a.category==="crypto"?"Test asset":"Demo equity",
   }}}/>;
@@ -205,6 +211,7 @@ export function Application() {
     } finally { setBusy(false);show("");setReview(undefined); }
   }
 
+  const title=page==="faucet"?tr("Faucet","水龙头"):t(page==="send"?"common.send":page==="activity"?"common.activity":page==="swap"?"common.swap":page==="liquidity"?"common.liquidity":"common.assets");
   const account = wallet?<button className="profile-pill profile-button identity-trigger" onClick={()=>show("account")}>
     <ShieldCheck size={18}/>{wallet.address.slice(0,8)}…{wallet.address.slice(-5)}</button>:
     <ActionButton variant="primary" className="wallet-connect-button" icon={WalletIcon} onClick={connect}>{t("common.connect")}</ActionButton>;
@@ -217,26 +224,43 @@ export function Application() {
     <Sidebar page={page} visibleRoutes={routes} navigateToPage={navigate}/>
     <MobileNavigation route={page} visibleRoutes={routes} homeHref="/" onHome={()=>navigate("assets")} onNavigate={navigate}>{account}</MobileNavigation>
     <main className="main">
-    <header className="topbar"><small className="muted">{local?"JamScript DevNode":"Jamixir · DevNet"}</small>{account}</header>
+    <header className="topbar"><h1>{title}</h1><small className="network-label" data-ready={String(writable)}>{local?"JamScript DevNode":"Jamixir · DevNet"}</small>{account}</header>
+    <h1 className="compact-heading">{title}</h1>
     {writable===false && <p role="status">{tr("Network unavailable. Transactions are paused.","网络暂不可用，交易已暂停。")}</p>}
     {error && <p className="inline-alert" role="alert">{error}</p>}
-    {page==="assets" && <section className="page">
+    {page==="assets" && <section className="page directory">
+      <div className="card ledger">
       <div className="assets-toolbar assets-toolbar--network"><div className="assets-toolbar-controls">
         <ResponsiveSelect id="asset-filter" ariaLabel={t("assets.filter")} value={filter} onValueChange={filterBy}
           options={filters.map(([value,label])=>({value,label,textValue:label}))}/>
         <label className="assets-search"><Search size={17}/><input className="search" aria-label={t("assets.search")} value={search}
           placeholder={t("assets.searchPlaceholder")} onChange={e=>find(e.target.value)}/></label>
-      </div><ActionButton size="small" icon={RefreshCw} disabled={busy} onClick={reload}>{tr("Refresh","刷新")}</ActionButton></div>
-      <div className="assets-layout"><div className="card asset-list">
+      </div><button className="sync" aria-label={tr("Refresh","刷新")} title={tr("Refresh","刷新")} disabled={busy} onClick={reload}><RefreshCw size={16}/></button></div>
+      <div className="ledger-caption"><span>{tr("Asset","资产")} · {visible.length}</span><span>{tr("Balance","余额")}</span></div>
+      <div className="asset-list">
         {!visible.length && <div className="empty-state">{t("assets.noMatches")}</div>}
         {visible.map(a=><div className="asset-row" data-asset={a.key} key={a.key}>
           <button className="asset-row-open" onClick={()=>details(a)}>{icon(a)}
-            <span className="asset-row-info"><strong>{a.name}</strong><small>{a.symbol}</small></span></button>
-          <span className="asset-row-balance"><strong>{display(a)}</strong></span></div>)}
-      </div><aside className="latest-assets"><h2><Sparkles size={18}/>{t("assets.featured")}</h2><div className="card latest-list">
-        {assets.slice(0,3).map(a=><button key={a.key} className="latest-asset" onClick={()=>details(a)}>{icon(a,36)}
-          <span><strong>{a.symbol}</strong><small>{a.name}</small></span><span className="latest-chevron">›</span></button>)}
-      </div></aside></div>
+            <span className="asset-row-info"><strong>{a.symbol}</strong><small>{a.name}</small></span></button>
+          <span className="asset-row-balance"><strong>{display(a)}</strong></span><ChevronRight size={16} aria-hidden="true"/></div>)}
+      </div></div>
+      <aside className="rail">
+        <div className="drop-banner">
+          <Orbit/>
+          <span><Droplet size={17}/>{tr("DevNet faucet","开发网水龙头")}</span>
+          <strong>100 DOT</strong>
+          <small>{tr("Per wallet every 24 hours","每个钱包每 24 小时可领取一次")}</small>
+          <button onClick={()=>navigate("faucet")}>{tr("Get DOT","领取 DOT")}<ArrowRight size={16}/></button>
+        </div>
+        {hasPool && <div className="card pool-preview">
+          <div className="pair-name"><span>{icon(asset("dot"),34)}{icon(asset("usdt"),34)}</span>DOT / USDT</div>
+          <p>{tr("Pool reserves","池内储备")}</p>
+          <div>DOT<strong>{pool?formatUnits(pool.x,4):"—"}</strong></div>
+          <div>USDT<strong>{pool?formatUnits(pool.y,4):"—"}</strong></div>
+          <footer><ActionButton onClick={()=>navigate("swap")}>{t("common.swap")}</ActionButton>
+          <ActionButton onClick={()=>navigate("liquidity")}>{t("common.liquidity")}</ActionButton></footer>
+        </div>}
+      </aside>
     </section>}
     {page==="faucet" && <div className="native-locus"><Faucet writable={writable===true} gateway={gateway} account={wallet?.address}
       scope={scope} onPaid={()=>{if(wallet)void load(wallet);}}/></div>}
