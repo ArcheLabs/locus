@@ -5,7 +5,6 @@ After=locus-jam.service
 [Service]
 Type=oneshot
 ExecStart=/usr/bin/python3 -I -B /var/lib/locus-jam/server/health.py
-ExecStart=/var/lib/locus-jam/server/check-peers.sh
 NoNewPrivileges=yes
 ProtectSystem=strict
 ReadWritePaths=/var/lib/locus-jam

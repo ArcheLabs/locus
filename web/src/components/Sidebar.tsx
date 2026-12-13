@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Coins, Droplets, History, Send } from "lucide-react";
+import { ArrowLeftRight, Coins, Droplet, Droplets, History, Send } from "lucide-react";
 import { SiGithub } from "react-icons/si";
 import { SettingsButton } from "./SettingsPanel.js";
 import { LOCUS_GITHUB_URL, ARCHELABS_X_URL, MINI_GENESIS_URL } from "../navigation/links.js";
@@ -10,14 +10,14 @@ export function Sidebar({page,visibleRoutes,navigateToPage}: {
   visibleRoutes: AppRoute[];
   navigateToPage: (page: AppRoute) => void;
 }) {
-  const {t} = useI18n();
+  const {t,language} = useI18n();
   return (
       <aside className="sidebar">
         <a className="brand" href={pathForRoute("assets", import.meta.env.BASE_URL)} aria-label={t("common.home")} onClick={(event) => { event.preventDefault(); navigateToPage("assets"); }}>Locus</a>
         <nav aria-label={t("common.primaryNavigation")}>
           {visibleRoutes.map((entry) => (
             <button type="button" className={page === entry || (entry === "liquidity" && page === "liquidity-new") ? "nav-item active" : "nav-item"} key={entry} aria-current={page === entry || (entry === "liquidity" && page === "liquidity-new") ? "page" : undefined} onClick={() => navigateToPage(entry)}>
-              <span className="nav-icon" aria-hidden="true">{entry === "send" ? <Send size={17} /> : entry === "assets" ? <Coins size={17} /> : entry === "swap" ? <ArrowLeftRight size={17} /> : entry === "liquidity" ? <Droplets size={17} /> : <History size={17} />}</span><span className="nav-label">{t(`common.${entry === "liquidity-new" ? "liquidity" : entry}` as "common.assets" | "common.send" | "common.swap" | "common.liquidity" | "common.activity")}</span>
+              <span className="nav-icon" aria-hidden="true">{entry === "faucet" ? <Droplet size={17}/> : entry === "send" ? <Send size={17} /> : entry === "assets" ? <Coins size={17} /> : entry === "swap" ? <ArrowLeftRight size={17} /> : entry === "liquidity" ? <Droplets size={17} /> : <History size={17} />}</span><span className="nav-label">{entry==="faucet" ? (language==="zh-Hans"?"水龙头":"Faucet") : t(`common.${entry === "liquidity-new" ? "liquidity" : entry}` as "common.assets" | "common.send" | "common.swap" | "common.liquidity" | "common.activity")}</span>
             </button>
           ))}
         </nav>

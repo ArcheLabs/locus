@@ -33,7 +33,8 @@ const receipt = await get("transactions/"+init.id);
 assert.equal(receipt.signer,issuer);
 assert.equal(receipt.wroteState,true);
 assert.equal(receipt.accumulatedSlot,init.accumulatedSlot);
-const logs = process.argv.slice(2);
+const faucet = process.argv.includes("--faucet");
+const logs = process.argv.slice(2).filter(x=>x!=="--faucet");
 const pairs = logs.filter(log => !log.endsWith(".json"));
 const singles = logs.filter(log => log.endsWith(".json"));
 const addresses = [issuer];
@@ -60,6 +61,21 @@ for (const log of singles) {
   addresses.push(recipient);
   console.log(JSON.stringify(r));
 }
+if(faucet) {
+  const sender=read("faucet-id.json").address;
+  const target=read("claim-id.json").address;
+  for(const [file,owner] of [["faucet-fund.json",issuer],["claim-receipt.json",sender]]) {
+    const tx=read(file);
+    const r=await get("transactions/"+tx.id);
+    assert.equal(r.id,tx.id);
+    assert.equal(r.signer,owner);
+    assert.equal(r.wroteState,true);
+    assert.equal(r.state,"finalized");
+    assert.equal(r.accumulatedSlot,tx.accumulatedSlot);
+    console.log(JSON.stringify(r));
+  }
+  addresses.push(sender,target);
+}
 assert.equal(new Set(addresses).size,addresses.length);
 const portfolio = await get("query",{query:"getPortfolio",addresses});
 assert.deepEqual(portfolio.rows.map(row=>row.address),addresses);
@@ -67,8 +83,12 @@ for (const asset of assets) {
   const sum = portfolio.rows.reduce((n,row)=>n+BigInt(row.value[asset.key]),0n);
   assert.equal(sum,BigInt(asset.totalSupply),asset.symbol);
   const unit = asset.key==="dot" ? 10n**BigInt(asset.decimals) : 0n;
-  for (let i=1+pairs.length*2; i<addresses.length; i++) {
+  for (let i=1+pairs.length*2; i<1+pairs.length*2+singles.length; i++) {
     assert.equal(BigInt(portfolio.rows[i].value[asset.key]),100n*unit);
+  }
+  if(faucet) {
+    assert.equal(BigInt(portfolio.rows.at(-2).value[asset.key]),900n*unit);
+    assert.equal(BigInt(portfolio.rows.at(-1).value[asset.key]),100n*unit);
   }
   for (let i=1; i<=pairs.length*2; i+=2) {
     assert.equal(BigInt(portfolio.rows[i].value[asset.key]),75n*unit);

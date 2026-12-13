@@ -7,10 +7,14 @@ from urllib.request import urlopen
 
 root = Path("/var/lib/locus-jam")
 deployment = json.loads((root / "deploy.json").read_text())
-with urlopen("http://127.0.0.1:17877/v1/service", timeout=20) as response:
+with urlopen("http://127.0.0.1:17877/v1/health", timeout=20) as response:
     current = json.load(response)
-if current["service"] != deployment["service"] or current["abi"]["codeHash"] != deployment["codeHash"]:
+if current["service"] != deployment["service"] or current["codeHash"] != deployment["codeHash"]:
     raise SystemExit("Deployment mismatch")
+if not current["writable"]:
+    raise SystemExit("Read-only: no recent shared finalized checkpoint")
+current["finalized"] = current["checkpoint"]["reference"]
+print("Excluded validators",current["checkpoint"]["excluded"])
 slot = current["finalized"]["slot"]
 last = root / "last-finalized.json"
 saved = json.loads(last.read_text()) if last.exists() else None

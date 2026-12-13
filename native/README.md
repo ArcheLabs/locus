@@ -26,8 +26,8 @@ and public query data are sent to the gateway.
 
 ## New installation only
 
-Use Ubuntu 24.04 x86_64, Docker, systemd, system Python 3.12 with aiohttp,
-Node 24 and JamScript 3892911. Follow tools/jam-native/README.md in
+Use Ubuntu 24.04 x86_64, Docker, systemd, system Python 3.12 with aiohttp and cryptography 41+,
+Node 24 and JamScript 724cb1a. Follow tools/jam-native/README.md in
 JamScript for build prerequisites. Build the jams CLI and packages/client.
 Install Locus root and web dependencies from their locks. Run with root
 permissions and J set to the absolute JamScript checkout. Start at Locus
@@ -52,6 +52,7 @@ until net python3 -c 'from native_client import rpc;assert rpc("finalizedBlock")
 net jams native deploy "$P/art" >"$P/deploy.json"
 sid=$(node -p "require('$P/deploy.json').service")
 net jams native call "$P/art" "$sid" initialize --key "$P/issuer" >"$P/init.json"
+jams native keygen "$P/faucet-key" --kind ed25519 >"$P/faucet-id.json"
 cd "$L"
 node native/build.mjs "$P" "$J"
 native/install-server.sh "$J"
@@ -65,6 +66,41 @@ handling requests. The node runs with network none. The gateway follows
 namespace replacement via a pidfd and systemd restarts. Check the timer
 logs for service mismatch, finality stalls above 180 seconds or less than
 3 GiB free. These checks log failures locally without sending alerts.
+
+## Local DOT faucet
+
+Visit /faucet through the same tunnel. No wallet connection is needed.
+POST /v1/faucet accepts only an address field with a native 0x00 or 0x05
+address. Each successful claim pays 100 DOT per 24 hours. No arbitrary
+asset or amount is accepted. A fresh installation starts with zero funds.
+For the **first funding on a new chain only**, use the environment above.
+
+```bash
+cd "$P"
+test ! -e faucet-fund.json
+args=$(node -p 'JSON.stringify({to:require("./faucet-id.json").address,assetId:require("./src/catalog.json").assets.find(a=>a.key==="dot").assetId,amount:10000000000000})')
+net jams native call art "$sid" transfer --key issuer --args "$args" >faucet-fund.json
+```
+
+Only the dedicated Ed25519 faucet key is loaded by the app. Keep the issuer
+offline between funding operations. Back up faucet-key, faucet-id.json
+and /var/lib/locus-jam-claims/claims.sqlite with the service stopped.
+The SQLite ledger tracks the packet before relay. One outstanding packet
+reserves the faucet nonce. A repeat request for that address after 180s
+can only relay the identical signed bytes. A different nonce needs manual
+reconciliation. Check /v1/transactions/{id} and finalized balances before
+any recovery. Never delete pending rows to unblock the queue. On cooldown
+the API returns HTTP 429 and retryAt in Unix seconds. The limit controls
+addresses only. Do not expose this development faucet to public traffic.
+
+GET /v1/health returns writable, the last verified checkpoint, selected
+RPC index and excluded validators. Check writable before submitting. The
+background observer verifies at least five of the six isolated validators
+against one block and its state root within five finalized slots. A selected
+node is pinned to the request and its async relay. A failed sample, sample
+age of 90 seconds, regression or 180 seconds without progress pauses writes. The gateway also pauses new writes
+on stalled or regressing finality. Read-only status remains available.
+The health timer reports locally. No automatic rollback or DB copying runs.
 
 ## Verification and recovery
 
@@ -81,7 +117,7 @@ finalized state. A reported work package can expire before accumulation.
 systemctl status locus-jam.service locus-jam-health.timer
 journalctl -u locus-jam-health.service -n 10
 curl -fsS http://127.0.0.1:17877/v1/service
-node "$L/native/verify.mjs" dev.log funding-only.json
+node "$L/native/verify.mjs" dev.log funding-only.json --faucet
 net python3 "$L/native/checkpoint.py"
 ```
 
@@ -150,3 +186,41 @@ transfer receipts matched. The timer also checks all six isolated RPCs
 for a common root and finality skew. Inspect journalctl after reboots.
 This is an experimental development network. Forks and delayed finality
 were observed under load. No public access or production uptime is implied.
+
+
+## Faucet acceptance on 2026-12-13 UTC+8
+
+[Browser](evidence/faucet/faucet.png) · [Restored receipt](evidence/faucet/faucet-restored.png) · [Chain evidence](evidence/faucet/receipt.json)
+
+The dedicated wallet received 1000 DOT at slot 10234809. A fresh PQC
+recipient claimed 100 DOT at 10234841. The test reloaded the page during
+submission. The gateway was restarted and the same packet and balances
+were recovered. Repeating the address returned 429 before and after
+restart. Sending an amount override or targeting the faucet returned 400.
+The --faucet verification above checks this particular snapshot including
+the initial 900/100 balance split. Subsequent real claims change it.
+For a fresh browser run copy faucet-browser.mjs next to playwright-core
+and pass a new public identity JSON as its argument. Run from the private
+work directory with CHROMIUM set. This spends an additional 100 DOT.
+
+
+### Extended run and recovery
+
+The initial acceptance did not establish long-running stability. After
+several hours the local validators diverged. The original gateway stopped
+advancing at 10235088. An offline snapshot was retained before recovery.
+All six nodes still returned the faucet receipt. Four had the same root
+for the highest observed finalized checkpoint at 10236856. After restarting
+from the stopped node holding that checkpoint, this historical root was
+unavailable from node 0. Continuity at that specific block is unproven.
+The original directories were kept outside the replacement database.
+
+The recovered instance returned the same six transfer receipts and
+portfolio rows at 10237697. [Recovery checks](evidence/faucet/recovery.json)
+include the sampled heads and preserved service identity. Under CPU pressure
+the six-node tiny network still exhibits slow block processing, forks and
+intermittent read-only periods. The local timer reports these to journald.
+If the gateway stays read-only, check the six RPCs with net python3
+"$L/native/validators.py" and inspect docker logs --tail 50 locus-jam-dev.
+Preserve each validator directory and the claim ledger. Do not reset
+the chain, lower the quorum or automatically repay a pending claim.

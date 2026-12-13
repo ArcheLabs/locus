@@ -44,3 +44,12 @@
 .jam-history code {overflow-wrap:anywhere;min-width:0}
 .native-locus .native-receipt {margin-top:14px}
 .native-locus .native-id {flex-wrap:wrap}
+.native-locus .jam-faucet {
+  display:grid; gap:18px; max-width:480px; margin:40px auto; padding:32px;
+  background:radial-gradient(ellipse at 50% -25%,var(--accent-soft) 20%,transparent 68%),var(--surface);
+}
+.jam-faucet svg,.jam-faucet h2,.jam-faucet small {justify-self:center;text-align:center}
+.jam-faucet > svg {color:var(--accent)}
+.jam-faucet small {color:var(--text-secondary)}
+.jam-faucet label,.jam-faucet .native-receipt {min-width:0}
+.jam-faucet .native-receipt {margin:0}

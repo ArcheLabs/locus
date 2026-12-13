@@ -1,4 +1,4 @@
-export type AppRoute = "assets" | "send" | "swap" | "liquidity" | "liquidity-new" | "activity";
+export type AppRoute = "assets" | "send" | "swap" | "liquidity" | "liquidity-new" | "activity" | "faucet";
 
 const routes = new Set<AppRoute>(["assets", "send", "swap", "liquidity", "liquidity-new", "activity"]);
 

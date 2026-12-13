@@ -3,7 +3,8 @@ import { Sidebar } from "../src/components/Sidebar.js";
 import { MobileNavigation } from "../src/components/MobileNavigation.js";
 import { routeFromPath, pathForRoute, type AppRoute } from "../src/navigation/routes.js";
 import { Vault, vaultKey } from "./Vault.js";
-import { nativeGateway, nativeWallet, type NativeAbi, type NativeStatus } from "@jamscript/client/native";
+import { Faucet } from "./Faucet.js";
+import { nativeTransactionId, nativeGateway, nativeWallet, type NativeAbi, type NativeStatus } from "@jamscript/client/native";
 import { formatUnits, parseUnits } from "../../sdk/src/amount.js";
 import { useI18n } from "../src/i18n/I18nProvider.js";
 import { AssetIcon } from "../src/components/AssetIcon.js";
@@ -44,6 +45,21 @@ export function Application() {
   const { language, t } = useI18n();
   const tr = (en:string, zh:string) => language === "zh-Hans" ? zh : en;
   const [wallet,setWallet] = useState<Wallet>();
+  const [writable,setWritable] = useState<boolean>();
+  useEffect(()=>{
+    let cancelled=false;
+    let timer:number;
+    async function pollHealth(){
+      try {
+        const response=await fetch("/v1/health",{cache:"no-store",signal:AbortSignal.timeout(10000)});
+        const status=await response.json();
+        if(!cancelled) setWritable(response.ok && status.service===service && status.codeHash===abi.codeHash && status.writable===true);
+      } catch { if(!cancelled) setWritable(false); }
+      if(!cancelled) timer=window.setTimeout(pollHealth,15000);
+    }
+    void pollHealth();
+    return ()=>{cancelled=true;window.clearTimeout(timer);};
+  },[]);
   const [selected,select] = useState(assets[0]);
   const [balances,setBalances] = useState<Record<string,string>>({});
   const [slot,setSlot] = useState(0);
@@ -57,7 +73,7 @@ export function Application() {
   let units = 0n;
   try { units = parseUnits(amount, selected.decimals); } catch { /* Incomplete amount. */ }
   const valid = /^0x(05|00)[0-9a-f]{62}$/.test(to) && to !== wallet?.address;
-  const canSend = !!wallet && slot > 0 && valid && units > 0n && units <= balance(selected);
+  const canSend = writable===true && !!wallet && slot > 0 && valid && units > 0n && units <= balance(selected);
   const unavailable = tr("Unable to verify this deployment. Refresh to retry.", "无法核验部署，请刷新重试。");
 
   async function refresh(current:Wallet) {
@@ -73,8 +89,9 @@ export function Application() {
     catch { setSlot(0); setError(unavailable); }
     finally { setBusy(false); }
   }
-  const routes: AppRoute[] = ["assets","send","activity"];
+  const routes: AppRoute[] = ["assets","send","faucet","activity"];
   const current = () => {
+    if(location.pathname==="/faucet") return "faucet" as const;
     const route = routeFromPath(location.pathname,"/");
     return routes.includes(route) ? route : "assets";
   };
@@ -122,11 +139,13 @@ export function Application() {
       if (BigInt(latest?.[selected.key] ?? 0) < units) throw Error("balance");
       const args = {assetId:selected.assetId, to, amount:units};
       const packet = wallet.sign(abi,service,BigInt(row.nonce),"transfer",args);
-      const tx = await gateway.submit("transfer",args,packet);
-      setEvent(tx);
-      const recent=[tx.id,...ids.filter(id=>id!==tx.id)].slice(0,30);
+      const id=nativeTransactionId(packet);
+      const recent=[id,...ids.filter(previous=>previous!==id)].slice(0,30);
       setIds(recent);
       localStorage.setItem(historyKey(wallet.address),recent.join(","));
+      setEvent({id,state:"unknown"});
+      const tx = await gateway.submit("transfer",args,packet);
+      setEvent(tx);
       await new Promise<void>((resolve,reject) => {
         gateway.subscribe(tx.id, status => {
           setEvent(status);
@@ -148,8 +167,9 @@ export function Application() {
     <main className="main">
     <header className="topbar">{lockButton}</header>
     <div className="native-locus">
-    <header><strong>{t(page==="send"?"common.send":page==="activity"?"common.activity":"common.assets")}</strong><span>Jamixir · DevNet #{service}</span></header>
-    {!wallet ? <Vault open={open}/> : <>
+    <header><strong>{page==="faucet"?tr("Faucet","水龙头"):t(page==="send"?"common.send":page==="activity"?"common.activity":"common.assets")}</strong><span>Jamixir · DevNet #{service}</span></header>
+    {writable===false && <p role="status">{tr("Read-only while validators synchronize. Transfers and claims are paused.","节点同步中，当前仅可查询，转账和领取已暂停。")}</p>}
+    {page==="faucet"? <Faucet writable={writable===true} gateway={gateway} account={wallet?.address} scope={service+"."+abi.codeHash} onPaid={()=>{if(wallet)void load(wallet);}}/> : !wallet ? <Vault open={open}/> : <>
       <section className="native-id">
         <strong>{wallet.address.startsWith("0x05")?"ML-DSA-65":"Ed25519"}</strong>
         <code data-address={wallet.address}>{wallet.address}</code>
