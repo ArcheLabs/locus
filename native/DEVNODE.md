@@ -72,3 +72,14 @@ JamScript `b2b3d31`，服务 `2110541193`，codeHash `0xb429356efe3259689f1ce580
 [资产、余额和五笔回执](evidence/devnode/verified.json) 中 committedAt 为 Unix 秒。高度 1 初始化 DOT、MINI、USDT、AAPL、NVDA、TSLA。高度 2 从独立发行账户拨出 1,000 DOT。高度 3 浏览器领取 100 DOT。高度 4 和 5 分别转出 30 和回转 5 DOT。水龙头剩余 900 DOT，两个临时钱包分别保有 75 和 25 DOT，测试私钥未保留。
 
 SQLite 在线备份通过完整性检查。仅重启 locus-devnode.service，重启前后高度均为 5，核验文件 SHA-256 均为 `28e9d4feb8eefde50e652e4a0e02377bc7358498d0d6fe0d17732fe47cad8ca4`。同地址重复领取返回 HTTP 429 和原领取交易 ID。此记录仅证明本地提交与恢复，finalized 为 false。
+
+## HTTPS 预览代理
+
+宝塔 Nginx 使用 `proxy_pass http://127.0.0.1:17878/;` 和 `proxy_set_header Host $proxy_host;`，保留上游端口。单独设置为 127.0.0.1 会触发 403。保留浏览器原始 Origin。通过 systemd 的 locus-devnode.service.d/preview-origin.conf 显式允许一个预览来源。
+
+```ini
+[Service]
+Environment=LOCUS_PREVIEW_ORIGIN=https://locus-preview.minijam.xyz
+```
+
+修改后执行 `systemctl daemon-reload && systemctl restart locus-devnode`。代理整个站点时，交易和水龙头也会公开可达，Origin 校验不能替代访问控制。

@@ -75,4 +75,4 @@ def configure(app, node):
 if __name__ == "__main__":
     run(SimpleNamespace(data=Path(os.environ["STATE_DIRECTORY"]), engine=ROOT / "probe",
                         service=read("deploy.json")["service"], artifact=ROOT / "art",
-                        port=17878), configure)
+                        port=17878, origin=os.getenv("LOCUS_PREVIEW_ORIGIN")), configure)
