@@ -1,5 +1,7 @@
 # Locus Jamixir development profile
 
+For the single-host Jambda profile, see [Locus DevNode](DEVNODE.md).
+
 This build uses the main Web entry, navigation, appearance, language settings,
 asset and amount components. The build selects the Jamixir application module
 in place of the legacy providers. Existing Vite builds retain AppKit, Matrix

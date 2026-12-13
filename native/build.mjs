@@ -32,7 +32,7 @@ await build({
   }}], outdir, bundle: true, jsx: "automatic",
   nodePaths: [join(root, "web/node_modules")], loader: {".svg":"dataurl"},
   alias: {"@jamscript/client/native": join(jam, "packages/client/dist/native.js")},
-  define: {"import.meta.env.DEV":"false", "import.meta.env.BASE_URL": JSON.stringify("/"), __LOCUS_NATIVE__: JSON.stringify({abi, service:receipt.service, ...catalog}),
+  define: {"import.meta.env.DEV":"false", "import.meta.env.BASE_URL": JSON.stringify("/"), __LOCUS_NATIVE__: JSON.stringify({abi, service:receipt.service, local:receipt.confirmation==="local", ...catalog}),
            "process.env.NODE_ENV": '"production"'},
 });
 await writeFile(join(outdir, "index.html"), `<!doctype html><html lang="en"><head>

@@ -1,0 +1,30 @@
+[Unit]
+Description=Locus with local JamScript DevNode
+After=local-fs.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=locus-devnode-state
+StateDirectoryMode=0700
+LoadCredential=faucet:/var/lib/locus-devnode/faucet-key
+WorkingDirectory=/opt/locus-devnode
+ExecStart=/usr/bin/python3 -I -B /opt/locus-devnode/devnode.py
+Restart=always
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=any
+IPAddressAllow=localhost
+MemoryMax=768M
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

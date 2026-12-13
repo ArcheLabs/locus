@@ -19,9 +19,9 @@ type Asset = {
   key: string; symbol: string; name: string; category: "crypto" | "equity-demo";
   assetId: string; decimals: number; totalSupply: string; icon: "dot" | "mini" | "usdt" | "ticker";
 };
-declare const __LOCUS_NATIVE__: { service: number; abi: NativeAbi & {codeHash:string}; issuer:string; assets: Asset[] };
-const { service, abi, issuer, assets } = __LOCUS_NATIVE__;
-const gateway = nativeGateway(location.origin, service, abi.codeHash);
+declare const __LOCUS_NATIVE__: { local:boolean; service: number; abi: NativeAbi & {codeHash:string}; issuer:string; assets: Asset[] };
+const { service, abi, issuer, assets, local } = __LOCUS_NATIVE__;
+const gateway = nativeGateway(location.origin, service, abi.codeHash, local);
 type Wallet = ReturnType<typeof nativeWallet>;
 const word = (s:string) => "0x" + Array.from(new TextEncoder().encode(s), x => x.toString(16).padStart(2,"0")).join("").padEnd(64,"0");
 
@@ -53,7 +53,7 @@ export function Application() {
       try {
         const response=await fetch("/v1/health",{cache:"no-store",signal:AbortSignal.timeout(10000)});
         const status=await response.json();
-        if(!cancelled) setWritable(response.ok && status.service===service && status.codeHash===abi.codeHash && status.writable===true);
+        if(!cancelled) setWritable(response.ok && status.service===service && status.codeHash===abi.codeHash && status.writable===true && (status.confirmation==="local")===local);
       } catch { if(!cancelled) setWritable(false); }
       if(!cancelled) timer=window.setTimeout(pollHealth,15000);
     }
@@ -80,7 +80,7 @@ export function Application() {
     await verifyCatalog();
     const snap = await gateway.query("getPortfolio", [current.address]);
     setBalances((snap.rows[0].value ?? {}) as Record<string,string>);
-    setSlot(snap.finalized.slot);
+    setSlot(snap.finalized===false ? snap.height : snap.finalized.slot);
     return snap.rows[0];
   }
   async function load(current:Wallet) {
@@ -149,8 +149,8 @@ export function Application() {
       await new Promise<void>((resolve,reject) => {
         gateway.subscribe(tx.id, status => {
           setEvent(status);
-          if (status.state === "finalized") resolve();
-          if (status.state === "unknown" || status.state === "rejected") reject(Error(status.state));
+          if (status.state === "finalized" || status.state === "committed") resolve();
+          if (status.state === "unknown" || status.state === "rejected" || status.state === "failed") reject(Error(status.state));
         },reject);
       });
       await refresh(wallet);
@@ -167,8 +167,8 @@ export function Application() {
     <main className="main">
     <header className="topbar">{lockButton}</header>
     <div className="native-locus">
-    <header><strong>{page==="faucet"?tr("Faucet","水龙头"):t(page==="send"?"common.send":page==="activity"?"common.activity":"common.assets")}</strong><span>Jamixir · DevNet #{service}</span></header>
-    {writable===false && <p role="status">{tr("Read-only while validators synchronize. Transfers and claims are paused.","节点同步中，当前仅可查询，转账和领取已暂停。")}</p>}
+    <header><strong>{page==="faucet"?tr("Faucet","水龙头"):t(page==="send"?"common.send":page==="activity"?"common.activity":"common.assets")}</strong><span>{local?"JamScript DevNode":"Jamixir · DevNet"} #{service}</span></header>
+    {writable===false && <p role="status">{local ? tr("DevNode unavailable. Transfers and claims are paused.","开发节点暂不可用，转账和领取已暂停。") : tr("Read-only while validators synchronize. Transfers and claims are paused.","节点同步中，当前仅可查询，转账和领取已暂停。")}</p>}
     {page==="faucet"? <Faucet writable={writable===true} gateway={gateway} account={wallet?.address} scope={service+"."+abi.codeHash} onPaid={()=>{if(wallet)void load(wallet);}}/> : !wallet ? <Vault open={open}/> : <>
       <section className="native-id">
         <strong>{wallet.address.startsWith("0x05")?"ML-DSA-65":"Ed25519"}</strong>
@@ -204,11 +204,11 @@ export function Application() {
             label={t("common.amount")} selector={<strong>{selected.symbol}</strong>} disabled={busy}
             onMax={()=>setAmount(formatUnits(balance(selected),selected.decimals))}/>
           <ActionButton variant="primary" fullWidth icon={ArrowUpRight} loading={busy} disabled={!canSend} onClick={send}>{t("common.send")}</ActionButton>
-          <p>{slot ? "Finalized #"+slot : "—"} · {tr("Demo assets only","仅限演示资产")}</p>
+          <p>{slot ? (local ? tr("Local #","本地高度 #") : "Finalized #")+slot : "—"} · {tr("Demo assets only","仅限演示资产")}</p>
         </section>
       </div>}
           {event && <div className="native-receipt" data-status={event.state} role="status">
-            <strong>{event.state==="finalized" ? (event.wroteState ? tr("Transfer confirmed","转账已确认") : tr("No transfer","未发生转账")) : event.state}</strong>
+            <strong>{event.state==="finalized" || event.state==="committed" ? (event.wroteState ? tr("Transfer confirmed","转账已确认") : tr("No transfer","未发生转账")) : event.state}</strong>
             <code>{event.id}</code>
             <ActionButton size="small" disabled={busy} onClick={()=>gateway.status(event.id).then(setEvent).catch(()=>setError(unavailable))}>{t("common.retryStatus")}</ActionButton>
           </div>}

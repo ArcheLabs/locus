@@ -13,8 +13,8 @@ from protocol import digest, receipt_at
 DAY = 86400
 
 
-class Faucet:
-    def __init__(self, gateway, seed, asset, database):
+class FaucetSigner:
+    def __init__(self, gateway, seed, asset):
         self.gateway = gateway
         self.key = Ed25519PrivateKey.from_private_bytes(seed)
         self.public = self.key.public_key().public_bytes_raw()
@@ -23,6 +23,26 @@ class Faucet:
             raise ValueError("unexpected DOT configuration")
         self.asset = address(asset["assetId"])
         self.amount = 100 * 10**asset["decimals"]
+
+    def sign(self, nonce, recipient):
+        g = self.gateway
+        return sign_dual(g.abi, g.sid, 0, self.public, self.key.sign, nonce,
+                           "transfer", **{"from":self.owner, "assetId":self.asset,
+                                          "to":address(recipient), "amount":self.amount})
+
+    async def target(self, request):
+        body = await request.json()
+        if not isinstance(body,dict) or set(body)!={"address"}:
+            raise ValueError("expected address only")
+        target = address(body["address"])
+        if target[0] not in (0,5) or not any(target[1:]) or target == self.owner:
+            raise ValueError("invalid recipient")
+        return target
+
+
+class Faucet(FaucetSigner):
+    def __init__(self, gateway, seed, asset, database):
+        super().__init__(gateway, seed, asset)
         self.lock = asyncio.Lock()
         self.db = sqlite3.connect(database, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
@@ -57,9 +77,7 @@ class Faucet:
         if int((account["value"] or {}).get("dot",0)) < self.amount:
             return dict(error="empty"), 503
         nonce = int(account["nonce"])
-        packet = sign_dual(g.abi, g.sid, 0, self.public, self.key.sign, nonce,
-                           "transfer", **{"from":self.owner, "assetId":self.asset,
-                                          "to":address(recipient), "amount":self.amount})
+        packet = self.sign(nonce, recipient)
         key = digest(packet).hex()
         if row and key != row["packet"]:
             return dict(error="pending", id=row["packet"]), 409
@@ -74,12 +92,7 @@ class Faucet:
         return ("transfer",packet,self.owner,nonce), 202
 
     async def claim(self, request):
-        body = await request.json()
-        if not isinstance(body,dict) or set(body)!={"address"}:
-            raise ValueError("expected address only")
-        target = address(body["address"])
-        if target[0] not in (0,5) or not any(target[1:]) or target == self.owner:
-            raise ValueError("invalid recipient")
+        target = await self.target(request)
         async with self.lock:
             g = self.gateway
             if g.active and not g.active.done():

@@ -26,14 +26,14 @@ export function Faucet({writable,gateway,account,onPaid,scope}:{
       try {
         const r=await gateway.status(id);
         if(cancelled) return;
-        if(r.state==="finalized"){
+        if(r.state==="finalized" || r.state==="committed"){
           setBusy(false);
           setConfirmed(!!r.wroteState);
           setNote(r.wroteState?tr("100 DOT sent","已发放 100 DOT"):tr("No transfer","未发生转账"));
           if(r.wroteState) onPaid();
           return;
         }
-        if(r.state==="rejected") {setBusy(false);setNote(tr("Rejected","已拒绝"));return;}
+        if(r.state==="rejected" || r.state==="failed") {setBusy(false);setNote(tr("Rejected","已拒绝"));return;}
       } catch { if(cancelled) return; }
       if(++attempts>=60){
         setBusy(false);
@@ -53,7 +53,7 @@ export function Faucet({writable,gateway,account,onPaid,scope}:{
       if(res.status===429){
         setNote(tr("Next claim · ","下次领取 · ")+new Date(reply.retryAt*1000).toLocaleString());
       } else if(reply.error==="pending" && reply.id && target===localStorage.getItem(key+".address") && reply.id===localStorage.getItem(key)){
-        setId(reply.id);setNote(tr("Waiting for finality…","等待链上确认…"));
+        setId(reply.id);setNote(tr("Waiting for confirmation…","等待确认…"));
         return;
       } else if(reply.error==="empty"){
         setNote(tr("Faucet empty","水龙头余额不足"));
@@ -61,7 +61,7 @@ export function Faucet({writable,gateway,account,onPaid,scope}:{
         localStorage.removeItem(key);
         localStorage.setItem(key+".address",target);
         localStorage.setItem(key,reply.id);
-        setId(reply.id);setNote(tr("Waiting for finality…","等待链上确认…"));
+        setId(reply.id);setNote(tr("Waiting for confirmation…","等待确认…"));
         return;
       } else setNote(tr("Network busy. Retry shortly.","网络繁忙，请稍后重试。"));
     } catch {setNote(tr("Check again with the same address.","请用同一地址重新查询。"));}
