@@ -1,3 +1,4 @@
+import { pool } from "./pool.mjs";
 // Generate a closed six-asset service from the same catalog as the Locus UI.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -59,6 +60,7 @@ ${assets.map(a => `      if (input.assetId === "${a.assetId}" && sender.${a.key}
   },
 });
 
+${process.argv.includes("--pool") ? pool(issuer, zero, fields) : ""}
 export const getAsset = query(assets);
 export const getPortfolio = query(balances);
 `;

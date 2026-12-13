@@ -53,3 +53,37 @@
 .jam-faucet small {color:var(--text-secondary)}
 .jam-faucet label,.jam-faucet .native-receipt {min-width:0}
 .jam-faucet .native-receipt {margin:0}
+.action-button.wallet-connect-button {
+  min-height: 44px;
+  padding: 0 18px;
+  gap: 9px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.2;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%), 0 2px 5px var(--shadow-soft);
+}
+.wallet-connect-button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+.wallet-connect-button:active:not(:disabled) { box-shadow: inset 0 1px 3px var(--shadow-soft); }
+.market,.native-connect {display:grid;gap:18px;min-width:0;overflow-wrap:anywhere}
+.market-heading,.market-token {display:flex;align-items:center;gap:9px}
+.market-heading {justify-content:space-between;font-size:18px}
+.market-stats {display:grid;gap:10px;grid-template-columns:auto 1fr;font-size:14px}
+.market-stats strong{text-align:right}
+.market-stats span,.native-connect p {color:var(--text-secondary)}
+.market .swap-direction-row,.market.swap-card>.action-button--full {margin:0}
+.market .segmented-control,.native-connect .segmented-control {display:flex;width:100%}
+.market .segmented-control button,.native-connect .segmented-control button {flex:1}
+.native-pick {border:none;background:transparent;color:inherit;font-weight:650}
+.native-connect {text-align:center;gap:14px}
+.native-connect svg {justify-self:center}
+.native-file {padding:18px;border:1px dashed var(--accent);border-radius:12px;color:var(--accent);background:var(--accent-soft)}
+.native-receipt {margin-top:16px;overflow-wrap:anywhere}
+.native-locus .jam-faucet {max-width:var(--content-width-narrow)}
+.native-connect p {font-size:13px}
+.market [role=alert] {color:var(--danger)}
+.modal-footer > .market {width:100%;gap:10px}
+.modal-footer > .market .action-button {max-width:none}
+.native-connect .native-file:focus-within {outline:2px solid var(--focus-ring)}
+.jam-history .native-row {justify-content:space-between;flex-wrap:wrap;text-align:left}
+.jam-history small {color:var(--text-secondary)}

@@ -61,7 +61,7 @@ def configure(app, node):
     node.db.execute("CREATE TABLE IF NOT EXISTS claims(id TEXT PRIMARY KEY, recipient BLOB NOT NULL)")
     app.router.add_post("/v1/faucet", faucet.claim)
     for filename, mime, paths in [
-        ("index.html", "text/html", ["/", "/send", "/activity", "/assets", "/faucet"]),
+        ("index.html", "text/html", ["/", "/send", "/activity", "/swap", "/liquidity", "/liquidity/new", "/assets", "/faucet"]),
         ("main.js", "application/javascript", ["/main.js"]),
         ("main.css", "text/css", ["/main.css"]),
     ]:
@@ -75,4 +75,4 @@ def configure(app, node):
 if __name__ == "__main__":
     run(SimpleNamespace(data=Path(os.environ["STATE_DIRECTORY"]), engine=ROOT / "probe",
                         service=read("deploy.json")["service"], artifact=ROOT / "art",
-                        port=17878, origin=os.getenv("LOCUS_PREVIEW_ORIGIN")), configure)
+                        port=int(os.getenv("LOCUS_PORT", "17878")), origin=os.getenv("LOCUS_PREVIEW_ORIGIN")), configure)

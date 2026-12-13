@@ -1,0 +1,38 @@
+swap 0121a66fcf7bab060fbd1623483e23267c0c7117cde1ac823c45ffc5f54af0ef {
+  dot: '900000000000',
+  mini: '0',
+  usdt: '49357900',
+  aapl: '0',
+  nvda: '0',
+  tsla: '0'
+}
+add 1a3c8aaf445bf4733008d2637a658d4d00a63543ff98db6b2837c8ea603513f7 {
+  dot: '880000000000',
+  mini: '0',
+  usdt: '39555100',
+  aapl: '0',
+  nvda: '0',
+  tsla: '0'
+}
+remove f00d6ab64e17287a1ee86b1760e9673a81023914c6cb1942f11789ef38cb61d6 {
+  dot: '899999000000',
+  mini: '0',
+  usdt: '49357800',
+  aapl: '0',
+  nvda: '0',
+  tsla: '0'
+}
+reverse 387510e4cc4012bf62ac21978fe67e3fe8781377a9f97085320954f231ab721d {
+  dot: '902032000000',
+  mini: '0',
+  usdt: '48357800',
+  aapl: '0',
+  nvda: '0',
+  tsla: '0'
+}
+PASS
+{"a":"0x05d45c2c6c4c6743da847f94ea8191d61708222ffbc5db49d813fbb2e3e4a407","b":"0x007e6baf8dff51e855b06c3b031c5991ec738bbb5181329d484f63987e0e6918"}
+{"claim":"86bc6b7bfffa4175372e7e737822d91c950e95325b2b67c28f04b68ad29ec5d2"}
+{"amount":"30","id":"af23ff5cb6d16bce6ce938061f560edbb4cec5d4a803baeaccef988431f611a7"}
+{"amount":"5","id":"3e4ee8f70cc5f5707164914ba0996cda973595c9151589579cf0762527e14a31"}
+PASS {"service":2110541193,"codeHash":"0xf06ab11701fcc5932ab6fefdec33930a94897e9e216baa9e0df6b2c28024c0e5","height":20,"confirmation":"local","finalized":false,"writable":true,"rows":[{"address":"0x05d45c2c6c4c6743da847f94ea8191d61708222ffbc5db49d813fbb2e3e4a407","nonce":"1","value":{"dot":"750000000000","mini":"0","usdt":"0","aapl":"0","nvda":"0","tsla":"0"}},{"address":"0x007e6baf8dff51e855b06c3b031c5991ec738bbb5181329d484f63987e0e6918","nonce":"1","value":{"dot":"250000000000","mini":"0","usdt":"0","aapl":"0","nvda":"0","tsla":"0"}}]}

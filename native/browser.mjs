@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 const read = name => JSON.parse(readFileSync(name, "utf8"));
 const {service,confirmation} = read("deploy.json");
 const local = confirmation === "local";
-const origin = local ? "http://127.0.0.1:17878" : "http://127.0.0.1:17877";
+const origin = local && process.env.LOCUS_TEST_FORK==="1" ? "http://127.0.0.1:17879" : local ? "http://127.0.0.1:17878" : "http://127.0.0.1:17877";
 const terminal = local ? "committed" : "finalized";
 const {assets,issuer} = read("src/catalog.json");
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM});
@@ -20,12 +20,15 @@ async function create(kind,width) {
   page.on("pageerror", err => console.error(err.message));
   page.setDefaultTimeout(local?90000:15000);
   await page.goto(origin+"/");
+  await page.locator(".wallet-connect-button:visible").first().click();
   const secret = randomBytes(24).toString("hex");
   const password = page.getByLabel("Password",{exact:true});
   await page.getByRole("button",{name:kind}).click();
   await password.fill(secret);
   await page.getByLabel("Confirm password").fill(secret);
-  await page.getByRole("button",{name:"Create wallet"}).click();
+  await page.locator(".jam-open").click();
+  const menu=()=>page.locator(".identity-trigger:visible").first().click();
+  await menu();
   const account=page.locator("[data-address]");
   await account.waitFor();
   const address=await account.getAttribute("data-address");
@@ -34,56 +37,62 @@ async function create(kind,width) {
   const backup=await (await download).path();
   const other=await browser.newPage({locale:"en-US"});
   await other.goto(page.url());
+  await other.locator(".wallet-connect-button:visible").first().click();
+  await other.getByRole("button",{name:"Import wallet"}).click();
   await other.locator('input[type=file]').setInputFiles(backup);
-  await other.getByRole("heading",{name:"Import wallet"}).waitFor();
+
   await other.getByLabel("Password",{exact:true}).fill(secret);
   await other.getByRole("button",{name:"Import",exact:true}).click();
-  await other.locator("[data-address]").waitFor();
+  await other.locator(".identity-trigger:visible").first().click();
   assert.equal(await other.locator("[data-address]").getAttribute("data-address"),address);
   await other.close();
-  await page.getByRole("button",{name:"Lock",exact:true}).first().click();
-  await password.waitFor();
+  await page.getByRole("button",{name:"Disconnect",exact:true}).first().click();
+  await page.locator(".wallet-connect-button:visible").first().waitFor();
   await page.reload();
+  await page.locator(".wallet-connect-button:visible").first().click();
   await password.fill("incorrect-password");
   await page.getByRole("button",{name:"Unlock",exact:true}).click();
   await page.getByRole("alert").waitFor();
   assert.equal(await account.count(),0);
   await password.fill(secret);
   await page.getByRole("button",{name:"Unlock",exact:true}).click();
-  await account.waitFor();
+  await menu();
   assert.equal(await account.getAttribute("data-address"),address);
-  await page.locator("[data-asset=dot]").click();
-  await page.getByText(local ? /Local #/ : /Finalized #/).waitFor();
+  await page.locator(".modal-header button").click();
   assert.equal(await page.locator("[data-asset]").count(),6);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   const verifyHistory=async id=>{
     await page.goto(origin+"/activity");
-    await password.fill(secret);
-    await page.getByRole("button",{name:"Unlock",exact:true}).click();
+
     await page.getByText(id,{exact:true}).click();
     await page.locator(`.native-receipt[data-status="${terminal}"]`).waitFor();
+    await menu();
     assert.equal(await account.getAttribute("data-address"),address);
   };
-  return {page,verifyHistory,address:await page.locator("[data-address]").getAttribute("data-address")};
+  return {page,verifyHistory,address};
 }
 async function refresh({page},symbol,expected) {
+  await page.goto(origin+"/");
+  await page.locator(".identity-trigger:visible").first().waitFor();
   await page.getByRole("button",{name:"Refresh"}).click();
   await page.waitForFunction(([symbol,expected]) =>
     document.querySelector('[data-asset="'+symbol+'"] > span:last-child')?.textContent === expected,
     [symbol,expected]);
 }
 async function send({page},target,amount) {
+  await page.goto(origin+"/send");
   await page.locator(".native-to").fill(target.address);
   await page.locator("#native-amount").fill(amount);
   const submitted = page.waitForResponse(r =>
     r.request().method() === "POST" && new URL(r.url()).pathname === "/v1/transactions");
-  await page.locator(".native-grid").getByRole("button",{name:"Send",exact:true}).click();
+  await page.locator(".send-page").getByRole("button",{name:"Send",exact:true}).click();
+  await page.locator(".modal-body .action-button--primary").click();
   const {id:packetId} = await (await submitted).json();
   assert.match(packetId, /^[0-9a-f]{64}$/);
   console.log(JSON.stringify({amount,id:packetId}));
   await page.locator(`.native-receipt[data-status="${terminal}"],[role="alert"]`).first().waitFor({timeout:190000});
   const status = await page.locator(".native-receipt strong").textContent();
-  assert.equal(status, "Transfer confirmed");
+  assert.equal(status, "Transaction confirmed");
   const id = await page.locator(".native-receipt code").textContent();
   assert.equal(id,packetId);
   return id;
