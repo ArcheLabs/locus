@@ -30,7 +30,7 @@ def main():
     deployment = json.loads((ROOT / "deploy.json").read_text())
     if deployment["codeHash"] != abi["codeHash"]:
         raise ValueError("deployment mismatch")
-    files = {name: (ROOT / "public" / name).read_bytes() for name in ("index.html", "main.js", "main.css")}
+    files = {name: (ROOT / "public" / name).read_bytes() for name in ("index.html", "main.js", "main.css", "minijam.ico")}
     seed,kind,profile = read_key(ROOT / "faucet-key")
     if kind!="ed25519" or profile!="dual-v1":
         raise ValueError("wrong faucet key profile")
@@ -108,7 +108,7 @@ def main():
         name = request.path[1:]
         if name not in files:
             name = "index.html"
-        mime = {"html": "text/html", "js": "text/javascript", "css": "text/css"}
+        mime = {"html": "text/html", "js": "text/javascript", "css": "text/css", "ico": "image/x-icon"}
         return web.Response(body=files[name], content_type=mime[name.split(".")[-1]],
                             headers={"X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff",
                                      "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"})
@@ -135,7 +135,7 @@ def main():
 
     app.cleanup_ctx.append(track_progress)
     app.on_startup.append(monitor)
-    for route in ("/", "/faucet", "/send", "/assets", "/activity", "/main.js", "/main.css", "/index.html"):
+    for route in ("/", "/faucet", "/send", "/assets", "/activity", "/main.js", "/main.css", "/minijam.ico", "/index.html"):
         app.router.add_get(route, page)
     web.run_app(app, sock=listener, access_log=None)
 

@@ -3,7 +3,7 @@ import { Activity, ArrowLeft, ArrowLeftRight, Coins, Menu, Settings, Send, X, Dr
 import { SiGithub } from "react-icons/si";
 import { useState, type ReactNode } from "react";
 import type { AppRoute } from "../navigation/routes.js";
-import { ARCHELABS_X_URL, LOCUS_GITHUB_URL, MINI_GENESIS_URL } from "../navigation/links.js";
+import { ARCHELABS_X_URL, LOCUS_GITHUB_URL } from "../navigation/links.js";
 import { SettingsFields } from "./SettingsPanel.js";
 import { useI18n } from "../i18n/I18nProvider.js";
 
@@ -68,7 +68,6 @@ export function MobileNavigation({ route, children, homeHref, onHome, onNavigate
         {!showSettings && <footer className="mobile-navigation-footer" aria-label={t("common.links")}>
           <a href={LOCUS_GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label={t("common.github")}><SiGithub size={18} aria-hidden="true" /></a>
           <a href={ARCHELABS_X_URL} target="_blank" rel="noopener noreferrer" aria-label={t("common.onX")}><span aria-hidden="true">𝕏</span></a>
-          <a href={MINI_GENESIS_URL} target="_blank" rel="noopener noreferrer" aria-label={t("common.mini")}><span className="mobile-navigation-mini-mark">$MINI</span></a>
         </footer>}
       </Dialog.Content>
     </Dialog.Portal>

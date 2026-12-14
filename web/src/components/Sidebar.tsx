@@ -1,7 +1,7 @@
 import { ArrowLeftRight, Coins, Droplet, Droplets, History, Send } from "lucide-react";
 import { SiGithub } from "react-icons/si";
 import { SettingsButton } from "./SettingsPanel.js";
-import { LOCUS_GITHUB_URL, ARCHELABS_X_URL, MINI_GENESIS_URL } from "../navigation/links.js";
+import { LOCUS_GITHUB_URL, ARCHELABS_X_URL } from "../navigation/links.js";
 import { pathForRoute, type AppRoute } from "../navigation/routes.js";
 import { useI18n } from "../i18n/I18nProvider.js";
 
@@ -26,7 +26,6 @@ export function Sidebar({page,visibleRoutes,navigateToPage}: {
             <nav className="sidebar-social-links" aria-label={t("common.links")}>
               <a href={LOCUS_GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label={t("common.github")} title={t("common.github")}><SiGithub size={18} aria-hidden="true" /></a>
               <a href={ARCHELABS_X_URL} target="_blank" rel="noopener noreferrer" aria-label={t("common.onX")} title={t("common.onX")}><span aria-hidden="true">𝕏</span></a>
-              <a className="sidebar-mini-link" href={MINI_GENESIS_URL} target="_blank" rel="noopener noreferrer" aria-label={t("common.mini")} title={t("common.mini")}><span className="sidebar-mini-mark">$MINI</span></a>
             </nav>
             <SettingsButton />
           </div>

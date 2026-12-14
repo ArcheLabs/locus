@@ -1,3 +1,4 @@
+import {StatusPanel} from "./StatusPanel.js";
 import { useState } from "react";
 import { remember, localKind as kind, localRecord, vaultKey } from "./session.js";
 import { SegmentedControl } from "../src/components/SegmentedControl.js";
@@ -8,7 +9,7 @@ import { nativeWallet } from "@jamscript/client/native";
 import { useI18n } from "../src/i18n/I18nProvider.js";
 import { encryptPqcSeed, withDecryptedPqcSeed } from "../src/session/pqcKeyBackup.js";
 
-const minLength = 12;
+const minLength = 8;
 export type Wallet = ReturnType<typeof nativeWallet>;
 
 export function Vault({open,scope,pending}: {pending:(value:boolean)=>void;scope:string;open: (wallet:Wallet)=>void}) {
@@ -22,7 +23,7 @@ export function Vault({open,scope,pending}: {pending:(value:boolean)=>void;scope
   const [error,setError] = useState("");
   const [mode,setMode]=useState("create");
   const creating = !stored && mode==="create";
-  const tooShort = creating && password.length < minLength;
+  const tooShort = creating && [...password].length < minLength;
   const mismatch = creating && confirmation.length > 0 && password !== confirmation;
   const canSubmit = !busy && !!password && (creating
     ? !tooShort && password === confirmation
@@ -91,7 +92,7 @@ export function Vault({open,scope,pending}: {pending:(value:boolean)=>void;scope
           disabled={busy} value={confirmation} onChange={e=>{confirm(e.target.value);setError("");}}/>
         {mismatch && <FieldMessage id="vault-mismatch" error={tr("Passwords do not match.","两次输入的密码不一致。")}/>}
       </div>}
-      {error && <p role="alert">{error}</p>}
+      {error && <StatusPanel tone="error">{error}</StatusPanel>}
       <button type="submit" className="jam-open" disabled={!canSubmit}>{busy?"…":stored?tr("Unlock","解锁"):creating?tr("Create wallet","创建钱包"):tr("Import","导入")}</button>
       <p>{tr("DevNet only. Keep an encrypted backup and your password.","仅限开发网。请妥善保存加密备份和密码。")}</p>
     </section>

@@ -1,5 +1,5 @@
 import { createRequire } from "node:module";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -38,12 +38,14 @@ await build({
     builder.onResolve({filter:/^\.\/application\.js$/}, args =>
       args.importer === join(root,"web/src/main.tsx") ? {path:join(root,"web/native/main.tsx")} : undefined);
   }}], outdir, bundle: true, jsx: "automatic",
-  nodePaths: [join(root, "web/node_modules")], loader: {".svg":"dataurl"},
+  footer: {css: "/*! " + await readFile(join(root, "web/src/fonts/Inter-OFL.txt"), "utf8") + " */"},
+  nodePaths: [join(root, "web/node_modules")], loader: {".svg":"dataurl", ".woff2":"dataurl"},
   alias: {"@jamscript/client/native": join(jam, "packages/client/dist/native.js")},
   define: {"import.meta.env.DEV":"false", "import.meta.env.BASE_URL": JSON.stringify("/"), __LOCUS_NATIVE__: JSON.stringify({abi, previousHashes, service:receipt.service, local:receipt.confirmation==="local", ...catalog}),
            "process.env.NODE_ENV": '"production"'},
 });
+await copyFile(join(root, "web/public/minijam.ico"), join(outdir, "minijam.ico"));
 await writeFile(join(outdir, "index.html"), `<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Locus · JAM</title><link rel="stylesheet" href="/main.css"></head>
+<title>Locus · JAM</title><link rel="icon" href="/minijam.ico" type="image/x-icon" sizes="any"><link rel="stylesheet" href="/main.css"></head>
 <body><div id="root"></div><script src="/main.js"></script></body></html>`);

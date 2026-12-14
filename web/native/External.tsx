@@ -1,3 +1,4 @@
+import {StatusPanel} from "./StatusPanel.js";
 import {useState} from "react";
 import {web3FromAddress} from "@polkadot/extension-dapp";
 import {cryptoWaitReady,ed25519Verify} from "@polkadot/util-crypto";
@@ -10,7 +11,7 @@ import {
 import {verifyWalletSignature} from "../src/session/polkadotSession.js";
 import type {LocusWebSession} from "../src/session/types.js";
 import {IdentityOption} from "../src/components/IdentityOption.js";
-import {ActionButton} from "../src/components/ActionButton.js";
+import {ArrowLeft} from "lucide-react";
 import {useI18n} from "../src/i18n/I18nProvider.js";
 import {Vault,type Wallet} from "./Vault.js";
 
@@ -101,7 +102,10 @@ export function WalletPicker({scope,open,pending,enabled}:{
       setError(names[kind]+tr(" connection failed. Check the extension, unlock it and approve this site."," 连接未完成。请安装或解锁钱包，并允许本站访问。"));
     }finally{setBusy(false);pending(false);}
   }
-  const back=<ActionButton disabled={busy} onClick={()=>{setLocal(false);choose(undefined);setError("");}}>{tr("Back","返回")}</ActionButton>;
+  const back=<button type="button" className="wallet-picker-back" disabled={busy}
+    onClick={()=>{setLocal(false);choose(undefined);setError("");}}>
+    <ArrowLeft size={16} aria-hidden="true"/>{tr("Back","返回")}
+  </button>;
   if(local || !enabled)return <>{enabled && back}<Vault scope={scope} open={open} pending={v=>{setBusy(v);pending(v);}}/></>;
   const choices=[
     ["polkadot","Polkadot",tr("Choose an extension account","选择浏览器扩展账户")],
@@ -118,7 +122,7 @@ export function WalletPicker({scope,open,pending,enabled}:{
       onClick={()=>kind==="pqc"?setLocal(true):connect(kind)}>
       <IdentityOption kind={kind} title={title} description={description} variant="comfortable" trailing="arrow"/>
     </button>)}
-    {busy && <small role="status">{tr("Waiting for wallet…","等待钱包确认…")}</small>}
-    {error && <p role="alert">{error}</p>}
+    {busy && <StatusPanel tone="info">{tr("Waiting for wallet…","等待钱包确认…")}</StatusPanel>}
+    {error && <StatusPanel tone="error">{error}</StatusPanel>}
   </div>;
 }

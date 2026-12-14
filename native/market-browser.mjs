@@ -39,9 +39,9 @@ try{
     await click(".market > button.action-button--primary");
     await click(".modal-body .action-button--primary");
     await page.locator(".modal").waitFor({state:"hidden",timeout:180000});
-    await page.locator('[data-status="committed"]').waitFor();
-    assert.match(await page.locator(".native-receipt strong").textContent(),/confirmed/);
-    console.log(action,await page.locator(".native-receipt code").innerText(),await portfolio());
+    await page.locator('.global-notification--success').waitFor();
+    assert.match(await page.locator(".global-notification strong").textContent(),/confirmed/);
+    console.log(action,await page.locator(".global-notification code").getAttribute("title"),await portfolio());
   }
   await go("/swap");await trade("10","swap");
   const after=await portfolio();
@@ -69,7 +69,10 @@ try{
   await click(".pool-back");await button("Browse pools");
   await go("/swap");await click(".swap-direction");await trade("1","reverse");
   await go("/activity");
-  assert.equal(await page.locator(".jam-history button").count(),5);
+  assert.equal(await page.locator(".jam-history .native-activity-row").count(),5);
+  const added=page.locator(".native-activity-row").nth(2);
+  await added.locator(".activity-status").filter({hasText:"Confirmed"}).waitFor();
+  assert.equal(await added.getByRole("button").count(),1);
   await click(".topbar .identity-trigger");await button("Disconnect");
   await page.locator(".topbar .wallet-connect-button").waitFor();
   await page.setViewportSize({width:390,height:844});

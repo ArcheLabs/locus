@@ -9,7 +9,6 @@ const read = name => JSON.parse(readFileSync(name, "utf8"));
 const {service,confirmation} = read("deploy.json");
 const local = confirmation === "local";
 const origin = local && process.env.LOCUS_TEST_FORK==="1" ? "http://127.0.0.1:17879" : local ? "http://127.0.0.1:17878" : "http://127.0.0.1:17877";
-const terminal = local ? "committed" : "finalized";
 const {assets,issuer} = read("src/catalog.json");
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM});
 const cli = (...args) => JSON.parse(execFileSync("nsenter", ["-t",execFileSync("docker",["inspect","-f","{{.State.Pid}}","locus-jam-dev"],{encoding:"utf8"}).trim(),"-n","jams","native",...args], {
@@ -67,8 +66,7 @@ async function create(width) {
   const verifyHistory=async id=>{
     await page.goto(origin+"/activity");
 
-    await page.getByText(id,{exact:true}).click();
-    await page.locator(`.native-receipt[data-status="${terminal}"]`).waitFor();
+    await page.locator(".native-activity-row").filter({has:page.locator(`code[title="${id}"]`)}).getByText("Confirmed",{exact:true}).waitFor();
     await menu();
     assert.equal(await account.getAttribute("data-address"),address);
   };
@@ -93,10 +91,10 @@ async function send({page},target,amount) {
   const {id:packetId} = await (await submitted).json();
   assert.match(packetId, /^[0-9a-f]{64}$/);
   console.log(JSON.stringify({amount,id:packetId}));
-  await page.locator(`.native-receipt[data-status="${terminal}"],[role="alert"]`).first().waitFor({timeout:190000});
-  const status = await page.locator(".native-receipt strong").textContent();
+  await page.locator(`.global-notification--success,[role="alert"]`).first().waitFor({timeout:190000});
+  const status = await page.locator(".global-notification strong").textContent();
   assert.equal(status, "Transaction confirmed");
-  const id = await page.locator(".native-receipt code").textContent();
+  const id = await page.locator(".global-notification code").getAttribute("title");
   assert.equal(id,packetId);
   return id;
 }
@@ -117,11 +115,11 @@ try {
     assert.equal(response.status(),202);
     const {id}=await response.json();
     console.log(JSON.stringify({claim:id}));
-    await page.locator(".native-receipt code").filter({hasText:id}).waitFor();
+    await page.locator(".jam-faucet .native-receipt code").filter({hasText:id}).waitFor();
     await page.setViewportSize({width:390,height:900});
     await page.reload();
     await page.locator('[data-paid="true"]').waitFor({timeout:190000});
-    assert.equal(await page.locator(".native-receipt code").textContent(),id);
+    assert.equal(await page.locator(".jam-faucet .native-receipt code").textContent(),id);
     const duplicate=await page.request.post(origin+"/v1/faucet",{data:{address:a.address}});
     assert.equal(duplicate.status(),429);
     assert.equal((await duplicate.json()).id,id);

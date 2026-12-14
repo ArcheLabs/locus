@@ -11,7 +11,7 @@ install -m644 "$J"/tools/jam-native/{native_client,gateway,protocol}.py "$J/tool
 install -m755 "$J/tools/jambda-probe/target/debug/probe" "$T/probe"
 install -m644 "$R"/art/{jam-native-service.jam,native.abi.json} "$T/art/"
 install -m644 "$R"/{deploy.json,faucet-id.json,src/catalog.json} "$T/"
-install -m644 "$R"/public/{index.html,main.js,main.css} "$T/public/"
+install -m644 "$R"/public/{index.html,main.js,main.css,minijam.ico} "$T/public/"
 sed -e 's|/opt/locus-devnode|/opt/locus-amm|g' -e 's|StateDirectory=locus-devnode-state|StateDirectory=locus-amm-stage|g' -e '/^ExecStart/i Environment=LOCUS_PORT=17879' locus-devnode.service >/etc/systemd/system/locus-amm-stage.service
 chmod 644 /etc/systemd/system/locus-amm-stage.service
 systemctl daemon-reload

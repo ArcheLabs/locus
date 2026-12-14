@@ -383,7 +383,6 @@ textarea {
 .mobile-navigation-back { display: inline-flex; width: fit-content; min-height: 44px; align-items: center; gap: 8px; border: 0; border-radius: 9px; background: transparent; color: var(--text-secondary); font: inherit; }
 .mobile-navigation-settings .settings-field .select-field__trigger { min-height: 52px; font-size: 16px; }
 .mobile-navigation-footer a { min-width: 64px; }
-.mobile-navigation-footer a > .mobile-navigation-mini-mark { font-size: 13px; font-weight: 750; white-space: nowrap; }
 @keyframes mobile-navigation-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mobile-navigation-slide-in { from { opacity: .8; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
 

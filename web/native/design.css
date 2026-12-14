@@ -149,3 +149,128 @@ html[data-theme="dark"] .asset-icon--mini {background:#544bf1}
 .vault-field .field-message {margin:0}
 .vault-field .field-message--error {color:var(--danger-strong)}
 .vault-field input[aria-invalid=true] {border-color:var(--danger)}
+
+.wallet-picker-back {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  min-height:36px;
+  width:fit-content;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:var(--accent);
+  font:inherit;
+  font-size:14px;
+  font-weight:600;
+}
+.wallet-picker-back:hover:not(:disabled) {text-decoration:underline}
+.wallet-picker-back:disabled {opacity:.5;cursor:default}
+
+.page.native-page-status { padding-bottom: 14px; }
+.native-status-panel {
+  --status-color: var(--accent);
+  --status-background: var(--accent-soft);
+  --status-border: var(--border);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--status-border);
+  border-radius: 12px;
+  background: var(--status-background);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.native-status-panel > svg { flex: none; margin-top: 1px; color: var(--status-color); }
+.native-status-panel[data-tone="warning"] {
+  --status-color: var(--warning);
+  --status-background: var(--warning-soft);
+  --status-border: var(--warning-border);
+}
+.native-status-panel[data-tone="error"] {
+  --status-color: var(--danger);
+  --status-background: var(--danger-soft);
+  --status-border: var(--danger-border);
+}
+
+/* Keep decimal values stable while balances and quotes update. */
+.ledger .asset-row-balance,
+.market .asset-amount-control input,
+.asset-detail-balance strong,
+.market-stats strong,
+.pool-price strong,
+.pool-amounts,
+.pool-quote strong,
+.swap-rate,
+.activity-time {
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: normal;
+}
+.ledger .asset-row-balance strong,
+.pool-price strong,
+.market-stats strong,
+.pool-quote strong { font-weight: 600; }
+.market .asset-amount-control input { font-weight: 550; }
+.asset-detail-balance strong {
+  font-weight: 650;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.copyable-value code, .native-to:not([type="password"]), .native-receipt code {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-variant-numeric: slashed-zero;
+}
+
+.app-shell .identity-trigger {
+  min-height: 42px;
+  padding: 5px 11px 5px 6px;
+  gap: 9px;
+  border-radius: 13px;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 2px 4px var(--shadow-soft);
+  transition: background-color 150ms, border-color 150ms;
+}
+.identity-trigger .wallet-emblem {
+  display: grid;
+  place-items: center;
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 9px;
+}
+.wallet-emblem::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.wallet-short-id { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.wallet-chevron { flex: none; color: var(--text-secondary); }
+.app-shell .identity-trigger:is(:hover,[aria-expanded="true"]) {
+  border-color: var(--accent-border);
+  background: var(--surface-hover);
+}
+.identity-trigger:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+@media (max-width: 600px) {
+  .mobile-header .identity-trigger {
+    min-height: 40px;
+    max-width: none;
+    padding: 4px 7px 4px 5px;
+    gap: 6px;
+  }
+  .wallet-short-id { font-size: 12px; }
+  .wallet-short-id > span { display: none; }
+}

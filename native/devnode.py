@@ -64,6 +64,7 @@ def configure(app, node):
         ("index.html", "text/html", ["/", "/send", "/activity", "/swap", "/liquidity", "/liquidity/new", "/assets", "/faucet"]),
         ("main.js", "application/javascript", ["/main.js"]),
         ("main.css", "text/css", ["/main.css"]),
+        ("minijam.ico", "image/x-icon", ["/minijam.ico", "/favicon.ico"]),
     ]:
         content = (ROOT / "public" / filename).read_bytes()
         async def page(request, data=content, content_type=mime):

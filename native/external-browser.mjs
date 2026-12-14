@@ -63,7 +63,7 @@ for(const kind of process.argv.slice(3)){
   await click(".send-page .action-button--primary");
   await click(".modal-body .action-button--primary");
   await page.locator(".modal").waitFor({state:"hidden",timeout:180000});
-  const status=await page.locator('[role=alert],.native-receipt').first().innerText();
+  const status=await page.locator('[role=alert],.global-notification').first().innerText();
   assert.match(status,/Transaction confirmed/);
   console.log(kind,status);
   if(kind==="evm")await page.evaluate(()=>window.change([]));
