@@ -54,3 +54,32 @@
   .pools-tools .segmented-control {display:flex;flex:1}
   .pools-tools .segmented-control button {flex:auto;white-space:normal}
 }
+
+.page.pair-bar {padding-bottom:14px}
+.market .asset-amount-control {padding-inline:16px;grid-template-columns:auto minmax(0,1fr) auto}
+.market .asset-amount-control>input {padding-inline:8px 0}
+.market .asset-amount-selector {align-items:center}
+.market.liquidity-detail {gap:16px}
+.liquidity-detail .market-heading .select-field__trigger {
+  width:auto;min-width:0;gap:14px;border:0;background:transparent;padding:4px 6px;
+  margin-left:-6px;box-shadow:none
+}
+.liquidity-detail .market-heading .select-field__trigger:hover {background:var(--surface-subtle)}
+.liquidity-detail .pool-pair {font-size:19px}
+.liquidity-detail .market-heading .action-button {padding:0;width:36px;min-width:36px;gap:0}
+.liquidity-detail .market-stats {padding:11px 14px;gap:6px 12px;font-size:13px;font-variant-numeric:tabular-nums}
+.liquidity-detail .asset-amount-field,.liquidity-detail .segmented-control {margin:0}
+.liquidity-detail .asset-amount-control {min-height:60px}
+.liquidity-detail .asset-amount-control>input {min-height:58px}
+.liquidity-detail .asset-amount-control:not(.asset-amount-control--output) {background:var(--surface)}
+.liquidity-detail .asset-amount-control:focus-within {border-color:var(--accent)}
+.pool-quote {display:flex;justify-content:space-between;gap:12px;align-items:baseline;color:var(--text-secondary);font-size:14px;padding:4px 0}
+.pool-quote span {flex:none}
+.pool-quote strong {text-align:right;color:var(--accent);font-variant-numeric:tabular-nums}
+@media(max-width:500px){
+  .market .asset-amount-control {padding-inline:10px}
+  .market .asset-amount-control>input {font-size:20px}
+  .liquidity-detail .pool-pair {font-size:16px}
+  .liquidity-detail .market-stats {gap:3px}
+  .pool-quote {font-size:13px}
+}

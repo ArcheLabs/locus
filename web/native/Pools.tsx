@@ -32,14 +32,15 @@ export function Pools(props:Props){
   const view=mine?"?view=mine":"";
   if(swap || selected){
     const base=selected??bases[0];
+    const selector=<SelectField id="market-pair" aria-label={tr("Trading pair","交易对")} disabled={busy}
+          value={base.key} onValueChange={key=>navigate(swap?"swap":"liquidity","?pool="+key+(!swap && mine?"&view=mine":""))}
+          options={bases.map(a=>({value:a.key,textValue:a.symbol+" / USDT",label:pair(a)}))}/>;
     return <>
       <div className="page page--narrow pair-bar">
         {!swap && <button className="pool-back" onClick={()=>navigate("liquidity",view)}><ArrowLeft size={17}/>{mine?my:all}</button>}
-        <SelectField id="market-pair" aria-label={tr("Trading pair","交易对")} disabled={busy}
-          value={base.key} onValueChange={key=>navigate(swap?"swap":"liquidity","?pool="+key+(!swap && mine?"&view=mine":""))}
-          options={bases.map(a=>({value:a.key,textValue:a.symbol+" / USDT",label:pair(a)}))}/>
+        {swap && selector}
       </div>
-      <Market key={base.key+String(swap)} {...props} symbol={base.symbol} pool={pools[base.key]}
+      <Market selector={selector} key={base.key+String(swap)} {...props} symbol={base.symbol} pool={pools[base.key]}
         dot={props.balance(base.key)/10n**BigInt(base.decimals-4)} usdt={props.balance("usdt")/100n}
         review={(name,args,summary)=>props.review(name+suffix(base),args,summary)}/>
     </>;
