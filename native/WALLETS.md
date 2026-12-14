@@ -7,13 +7,13 @@
 | Polkadot | 浏览器扩展选择 SS58 账户 | signRaw，支持 sr25519、Ed25519 和 ECDSA |
 | EVM | 浏览器注入的 EIP-1193 提供者 | eth_signTypedData_v4，EIP-712 |
 | Solana | Wallet Standard | solana:signMessage，Ed25519 |
-| 本地钱包 | 本机创建或导入加密 JSON | ML-DSA-65 或 Ed25519 |
+| 本地钱包 | 本机创建或导入加密 JSON | 仅 ML-DSA-65 |
 
 外部钱包只保存标签页中的公开账户标识。刷新时重新检查扩展授权。账户被移除或断开后需要重新连接。本地钱包仍使用加密备份。Matrix 登录和 WalletConnect 扫码不在本次接入范围。
 
 ## 签名格式
 
-在 dual-v1 上显式启用 browserWallets=native-v1。沿用现有 DevNode 地址生成规则。标签 0 为 Ed25519，3 为 EVM 的 20 字节地址，4 为 Polkadot AccountId32，5 为 ML-DSA-65。Solana 与拥有相同 Ed25519 公钥的本地钱包共享地址。每个包包含标签、公钥或地址、授权证明和原始调用体。
+在 dual-v1 上显式启用 browserWallets=native-v1。沿用现有 DevNode 地址生成规则。标签 0 为 Ed25519，3 为 EVM 的 20 字节地址，4 为 Polkadot AccountId32，5 为 ML-DSA-65。本地钱包不再创建、导入或解锁 Ed25519，已有加密记录原样保留。每个包包含标签、公钥或地址、授权证明和原始调用体。
 
 EVM 和 Polkadot 都对原有带域、服务号、标签、nonce、选择器、发送方和参数的原生消息计算 BLAKE2b-256 承诺。EVM 使用 JamScriptAction 的 EIP-712 格式，salt 为部署域。Polkadot 使用签名方案前缀和原始或 Bytes 包装的消息。Solana 直接签原生消息。PVM 从调用重建原文并核对发送方，客户端校验不能代替服务验签。钱包可能只显示哈希，签名前应在 Locus 确认收款人和金额。
 

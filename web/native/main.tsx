@@ -10,7 +10,7 @@ import { routeFromPath, pathForRoute, type AppRoute } from "../src/navigation/ro
 import {WalletPicker,externalKey,names,restoreExternal,type ExternalWallet} from "./External.js";
 import {watchBrowserSession} from "../src/session/connectors.js";
 import {IdentityIcon} from "../src/components/IdentityIcon.js";
-import { vaultKey } from "./Vault.js";
+import { vaultKey,legacyKey,localRecord } from "./session.js";
 import { Faucet } from "./Faucet.js";
 import { nativeTransactionId, nativeGateway, nativeWallet, type NativeAbi, type NativeStatus } from "@jamscript/client/native";
 import { formatUnits, parseUnits } from "../../sdk/src/amount.js";
@@ -129,7 +129,7 @@ export function Application() {
   const reload=()=>wallet?load(wallet):readPool().catch(()=>setError(unavailable));
   useEffect(()=>{
     let alive=true;
-    const record=localStorage.getItem(vaultKey);
+    const record=localRecord();
     const saved=browserEnabled && sessionStorage.getItem(externalKey);
     const restored=saved?restoreExternal(scope):resume(scope,record);
     void restored.then(current=>{
@@ -183,7 +183,7 @@ export function Application() {
     });
   },[external]);
   function backup(){
-    const data=localStorage.getItem(vaultKey);
+    const data=localRecord();
     if(!wallet || !data || JSON.parse(data).address!==wallet.address) return;
     const link=document.createElement("a");
     link.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));
@@ -193,7 +193,7 @@ export function Application() {
   }
   useEffect(()=>{
     const pop=()=>setPage(current());
-    const changed=(e:StorageEvent)=>{if(!e.key || e.key===vaultKey){disconnect();location.reload();}};
+    const changed=(e:StorageEvent)=>{if(!e.key || e.key===vaultKey || e.key===legacyKey){disconnect();location.reload();}};
     window.addEventListener("popstate",pop);
     window.addEventListener("storage",changed);
     return ()=>{window.removeEventListener("popstate",pop);window.removeEventListener("storage",changed);};
@@ -320,7 +320,7 @@ export function Application() {
       <ActionButton icon={Unplug} fullWidth variant="danger" disabled={busy} onClick={lock}>{tr("Disconnect","断开连接")}</ActionButton>
     </div>}>
       {wallet && <div className="market">{external?<><strong>{names[external.kind]}</strong><code>{external.session.address}</code></>:
-          <strong>{wallet.address.startsWith("0x05")?"ML-DSA-65":"Ed25519"}</strong>}
+          <strong>ML-DSA-65</strong>}
         <small>{tr("DevNode address","DevNode 地址")}</small>
         <code data-address={wallet.address}>{wallet.address}</code>
         <ActionButton icon={Copy} onClick={async()=>{await navigator.clipboard.writeText(wallet.address);setCopied(true);}}>

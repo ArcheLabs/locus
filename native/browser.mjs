@@ -15,7 +15,7 @@ const browser = await chromium.launch({executablePath:process.env.CHROMIUM});
 const cli = (...args) => JSON.parse(execFileSync("nsenter", ["-t",execFileSync("docker",["inspect","-f","{{.State.Pid}}","locus-jam-dev"],{encoding:"utf8"}).trim(),"-n","jams","native",...args], {
   encoding:"utf8", stdio:["ignore","pipe","inherit"], timeout:210000,
 }));
-async function create(kind,width) {
+async function create(width) {
   const page = await browser.newPage({viewport:{width,height:900},locale:"en-US"});
   page.on("pageerror", err => console.error(err.message));
   page.setDefaultTimeout(local?90000:15000);
@@ -24,7 +24,7 @@ async function create(kind,width) {
   if(await page.locator('[data-wallet=pqc]').count())await page.locator('[data-wallet=pqc]').click();
   const secret = randomBytes(24).toString("hex");
   const password = page.getByLabel("Password",{exact:true});
-  await page.getByRole("button",{name:kind}).click();
+  await page.getByText("ML-DSA-65",{exact:true}).waitFor();
   await password.fill(secret);
   await page.getByLabel("Confirm password").fill(secret);
   await page.locator(".jam-open").click();
@@ -101,8 +101,8 @@ async function send({page},target,amount) {
   return id;
 }
 try {
-  const a = await create("ML-DSA-65",1100);
-  const b = await create("Ed25519",390);
+  const a = await create(1100);
+  const b = await create(390);
   console.log(JSON.stringify({a:a.address,b:b.address}));
   const dot = assets.find(x=>x.key==="dot");
   let start;

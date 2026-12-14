@@ -107,7 +107,7 @@ export function WalletPicker({scope,open,pending,enabled}:{
     ["polkadot","Polkadot",tr("Choose an extension account","选择浏览器扩展账户")],
     ["evm",tr("EVM wallet","EVM 钱包"),tr("Connect an injected wallet","连接浏览器钱包")],
     ["solana",tr("Solana wallet","Solana 钱包"),"Wallet Standard"],
-    ["pqc",tr("Local wallet","本地钱包"),"PQC (ML-DSA-65) · Ed25519"],
+    ["pqc",tr("Local wallet","本地钱包"),"PQC (ML-DSA-65)"],
   ] as const;
   return <div className="connect-options">
     {picker?<>{back}{picker.accounts.map(a=><button className="identity-option-row identity-option-row--comfortable"

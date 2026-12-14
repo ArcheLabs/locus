@@ -97,7 +97,7 @@ body {background:var(--bg)}
 .jam-faucet .drop-banner {margin:-24px -24px 4px;border-radius:0;padding:30px}
 .jam-faucet .locus-orbit {width:65%;right:-15%}
 .jam-faucet .drop-banner small {justify-self:start}
-.native-connect .jam-open,.native-connect .jam-kinds button[aria-pressed=true] {color:var(--accent-foreground)}
+.native-connect .jam-open {color:var(--accent-foreground)}
 .jam-history .native-row {border-bottom:1px solid var(--border);border-radius:0;padding-block:16px}
 .jam-history code {font-size:13px;line-height:1.6}
 @container (max-width:570px) {
@@ -136,7 +136,6 @@ html[data-theme="dark"] .action-button--primary {color:var(--accent-foreground)}
 html[data-theme="dark"] .asset-icon--mini {background:#544bf1}
 .drop-banner .locus-orbit {mask-image:linear-gradient(120deg,transparent 4%,#000 43%)}
 .market-stats strong span {white-space:nowrap;color:inherit}
-.native-connect .jam-kinds button[aria-pressed=true] {background:var(--surface);box-shadow:0 1px 4px #11132b14;color:var(--accent);font-weight:650}
 .native-connect .segmented-control {margin-bottom:0}
 .native-connect .native-to:focus {outline:2px solid var(--focus-ring);outline-offset:1px}
 @media(max-width:420px){
@@ -144,3 +143,4 @@ html[data-theme="dark"] .asset-icon--mini {background:#544bf1}
   .market-stats strong {text-align:left}
   .market-stats strong + span {margin-top:8px}
 }
+.local-algorithm {display:flex;align-items:center;justify-content:center;gap:8px;color:var(--accent);font-weight:650}
