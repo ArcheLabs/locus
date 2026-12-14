@@ -39,7 +39,11 @@ try{
     const result=await page.goto(base+route);
     assert.equal(result.status(),200);
     await page.locator(".app-shell").waitFor();
-    if(route.startsWith("/liquidity"))await page.locator(".market-stats strong").first().filter({hasText:"USDT"}).waitFor();
+    if(route==="/liquidity"){
+      await page.locator("[data-pool=dot] .pool-amounts").filter({hasText:"USDT"}).waitFor();
+      assert.equal(await page.locator(".pool-entry").count(),5);
+    }
+    if(route==="/liquidity/new")await page.locator(".market-stats strong").first().filter({hasText:"USDT"}).waitFor();
     if(route==="/swap")await page.locator(".swap-rate").filter({hasText:"USDT"}).waitFor();
     assert.ok(await fits(),route);
     console.log(route,result.status());

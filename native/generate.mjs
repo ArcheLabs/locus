@@ -60,7 +60,7 @@ ${assets.map(a => `      if (input.assetId === "${a.assetId}" && sender.${a.key}
   },
 });
 
-${process.argv.includes("--pool") ? pool(issuer, zero, fields) : ""}
+${process.argv.includes("--markets") ? pool(issuer, zero, fields, assets) : process.argv.includes("--pool") ? pool(issuer, zero, fields) : ""}
 export const getAsset = query(assets);
 export const getPortfolio = query(balances);
 `;

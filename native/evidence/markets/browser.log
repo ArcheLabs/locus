@@ -1,0 +1,41 @@
+swap fa5b6a5ba586e72805c95f83e1f32fa108886951f9b5ef1d41f1b16b1f22df72 {
+  dot: '900000000000',
+  mini: '0',
+  usdt: '44796500',
+  aapl: '0',
+  nvda: '0',
+  tsla: '0'
+}
+buy MINI 01a24b8119b6173063f72b6f2e79d96370453bcc76eb5671904adc1890270490 {
+  dot: '900000000000',
+  mini: '99499200',
+  usdt: '34796500',
+  aapl: '0',
+  nvda: '0',
+  tsla: '0'
+}
+add 8e753b6a1c7e90ccde62b8825cd8dcaeea1ee5f3a78e71ae9a724cd906b66a84 {
+  dot: '900000000000',
+  mini: '89504100',
+  usdt: '33792900',
+  aapl: '0',
+  nvda: '0',
+  tsla: '0'
+}
+remove 9fd01dc66486552329ba5a456c5f4b56bd48a8b78c804572c078bb4edc088366 {
+  dot: '900000000000',
+  mini: '99499100',
+  usdt: '34796400',
+  aapl: '0',
+  nvda: '0',
+  tsla: '0'
+}
+reverse 6f20ace28931e1d1503a417705865c5e8ab03275f862c9c790800bea96d544f6 {
+  dot: '902239000000',
+  mini: '99499100',
+  usdt: '33796400',
+  aapl: '0',
+  nvda: '0',
+  tsla: '0'
+}
+PASS

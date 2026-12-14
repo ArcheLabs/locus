@@ -1,5 +1,6 @@
 // Run only from the protected deployment directory. Never transmit issuer keys.
 import {readFileSync, writeFileSync, existsSync} from "node:fs";
+import {allocation} from "./pool.mjs";
 import {resolve} from "node:path";
 import assert from "node:assert/strict";
 import {setTimeout as sleep} from "node:timers/promises";
@@ -42,6 +43,27 @@ async function send(name,nonce,args){
 }
 try {
   const [owner]=await portfolio();
+  if(process.argv.includes("--markets")){
+    const markets=assets.filter(a=>Object.hasOwn(allocation,a.key));
+    assert.equal(markets.length,4);
+    const query=async()=> (await gateway.query("getPool",[issuer,...markets.map(a=>a.assetId)])).rows.map(r=>r.value);
+    const [dot,...empty]=await query();
+    assert.ok(dot && empty.every(v=>v===null));
+    await send("seedMarkets",owner.nonce,{});
+    const [original,...seeded]=await query();
+    assert.deepEqual(original,dot);
+    const [after]=await portfolio();
+    const expected={...owner.value};
+    expected.usdt=String(BigInt(expected.usdt)-20000n*10n**6n);
+    for(const [i,a] of markets.entries()){
+      const units=BigInt(allocation[a.key]);
+      expected[a.key]=String(BigInt(expected[a.key])-units*10n**BigInt(a.decimals));
+      assert.deepEqual(seeded[i],{x:String(units*10000n),y:"50000000",supply:"10000000"});
+      assert.deepEqual((await gateway.query("getPosition"+a.symbol,[issuer])).rows[0].value,{shares:"10000000"});
+    }
+    assert.deepEqual(after.value,expected);
+    console.log("Verified",original,seeded);
+  }else{
   const pool=async()=> (await gateway.query("getPool",[issuer])).rows[0].value;
   assert.equal(await pool(),null);
   await send("seedPool",owner.nonce,{});
@@ -50,4 +72,5 @@ try {
   assert.equal(BigInt(owner.value.dot)-BigInt(after.value.dot),1000n*10n**10n);
   assert.equal(BigInt(owner.value.usdt)-BigInt(after.value.usdt),5000n*10n**6n);
   assert.deepEqual((await gateway.query("getPosition",[issuer])).rows[0].value,{shares:"10000000"});
+  }
 } finally { wallet.lock(); }

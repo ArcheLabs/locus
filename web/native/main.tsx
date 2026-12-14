@@ -1,9 +1,10 @@
-import {Market,type Pool} from "./Market.js";
+import {Pools,suffix} from "./Pools.js";
+import {type Pool} from "./Market.js";
 import {disconnect,resume} from "./session.js";
 import {Modal} from "../src/components/Modal.js";
 import {ResponsiveSelect} from "../src/components/ResponsiveSelect.js";
 import {Search,ArrowRight,ChevronRight,Droplet,Wallet as WalletIcon,Download,Unplug} from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Sidebar } from "../src/components/Sidebar.js";
 import { MobileNavigation } from "../src/components/MobileNavigation.js";
 import { routeFromPath, pathForRoute, type AppRoute } from "../src/navigation/routes.js";
@@ -110,7 +111,11 @@ export function Application() {
   }
   const hasPool=abi.actions.some(a=>a.name==="swap");
   const routes: AppRoute[] = hasPool?["assets","send","swap","liquidity","faucet","activity"]:["assets","send","faucet","activity"];
-  const [pool,setPool]=useState<Pool>();
+  const bases=assets.filter(a=>abi.actions.some(op=>op.name==="swap"+suffix(a)));
+  const [pools,setPools]=useState<Record<string,Pool>>({});
+  const pool=pools.dot;
+  const readId=useRef(0);
+  const [searchParams,setSearchParams]=useState(()=>location.pathname==="/liquidity/new"?"?pool=dot":location.search);
   const [dialog,show]=useState("");
   const [unlocking,setUnlocking]=useState(false);
   const [filter,filterBy]=useState("all");
@@ -120,13 +125,27 @@ export function Application() {
   const connect=()=>{if(!restoring)show("connect");};
   async function readPool(account?:Wallet){
     if(!hasPool)return;
-    const result=await gateway.query("getPool",[issuer]);
-    const v=result.rows[0].value as Record<string,string>;
-    const lp=account?(await gateway.query("getPosition",[account.address])).rows[0].value as {shares:string}|null:null;
-    if(!v || BigInt(v.supply)<=0n)throw Error("pool");
-    setPool({x:BigInt(v.x),y:BigInt(v.y),supply:BigInt(v.supply),shares:BigInt(lp?.shares??0)});
+    const id=++readId.current;
+    for(let attempt=0;attempt<3;attempt++){
+      const [result,...positions]=await Promise.all([
+        gateway.query("getPool",bases.map(a=>a.key==="dot"?issuer:a.assetId)),
+        ...(account?bases.map(a=>gateway.query("getPosition"+suffix(a),[account.address])):[])
+      ]);
+      if(id!==readId.current)return;
+      if(result.finalized===false && positions.some(p=>p.finalized!==false || p.height!==result.height))continue;
+      const snapshot:Record<string,Pool>={};
+      for(const [i,a] of bases.entries()){
+        const v=result.rows[i].value as Record<string,string>;
+        const lp=positions[i]?.rows[0].value as {shares:string}|null;
+        if(!v || BigInt(v.supply)<=0n || BigInt(v.x)<=0n || BigInt(v.y)<=0n)throw Error("pool");
+        snapshot[a.key]={x:BigInt(v.x),y:BigInt(v.y),supply:BigInt(v.supply),shares:BigInt(lp?.shares??0)};
+      }
+      setPools(snapshot);
+      return;
+    }
+    throw Error("inconsistent pool snapshot");
   }
-  const reload=()=>wallet?load(wallet):readPool().catch(()=>setError(unavailable));
+  const reload=()=>wallet?load(wallet):readPool().then(()=>setError("")).catch(()=>setError(unavailable));
   useEffect(()=>{
     let alive=true;
     const record=localRecord();
@@ -161,9 +180,10 @@ export function Application() {
   const archived = new Map(wallet?archives.flatMap(({hash,api})=>
     readIds(historyKey(wallet.address,hash)).map(id=>[id,api] as const)):[]);
   const status=(id:string)=>(archived.get(id)??gateway).status(id);
-  function navigate(route: AppRoute) {
+  function navigate(route: AppRoute,query="") {
     if (!routes.includes(route)) return;
-    history.pushState(null,"",pathForRoute(route,"/"));
+    history.pushState(null,"",pathForRoute(route,"/")+query);
+    setSearchParams(location.search);
     show("");setPage(route);setEvent(undefined);setError("");
   }
   function open(current:Wallet) {
@@ -192,7 +212,7 @@ export function Application() {
     setTimeout(()=>URL.revokeObjectURL(link.href),1000);
   }
   useEffect(()=>{
-    const pop=()=>setPage(current());
+    const pop=()=>{setPage(current());setSearchParams(location.pathname==="/liquidity/new"?"?pool=dot":location.search);show("");setEvent(undefined);};
     const changed=(e:StorageEvent)=>{if(!e.key || e.key===vaultKey || e.key===legacyKey){disconnect();location.reload();}};
     window.addEventListener("popstate",pop);
     window.addEventListener("storage",changed);
@@ -280,14 +300,14 @@ export function Application() {
           <div>DOT<strong>{pool?formatUnits(pool.x,4):"—"}</strong></div>
           <div>USDT<strong>{pool?formatUnits(pool.y,4):"—"}</strong></div>
           <footer><ActionButton onClick={()=>navigate("swap")}>{t("common.swap")}</ActionButton>
-          <ActionButton onClick={()=>navigate("liquidity")}>{t("common.liquidity")}</ActionButton></footer>
+          <ActionButton onClick={()=>navigate("liquidity")}>{tr("All pools","全部池")}</ActionButton></footer>
         </div>}
       </aside>
     </section>}
     {page==="faucet" && !restoring && <div className="native-locus"><Faucet browserEnabled={browserEnabled} writable={writable===true} gateway={gateway} account={wallet?.address}
       scope={scope} onPaid={()=>{if(wallet)void load(wallet);}}/></div>}
-    {(page==="swap" || page==="liquidity") && <Market key={page} swap={page==="swap"} pool={pool} icon={key=>icon(asset(key),28)}
-      connected={!!wallet} busy={busy} writable={!!writable} dot={balance(asset("dot"))/1000000n} usdt={balance(asset("usdt"))/100n}
+    {(page==="swap" || page==="liquidity") && <Pools key={page} swap={page==="swap"} search={searchParams} bases={bases} pools={pools} navigate={navigate} icon={key=>icon(asset(key),28)}
+      connected={!!wallet} busy={busy} writable={!!writable} balance={key=>balance(asset(key))}
       refresh={reload} connect={connect} review={request}/>}
     {page==="send" && <section className="page page--narrow send-page"><div className="card swap-card market">
       <AssetAmountInput id="native-amount" ariaLabel={t("common.amount")} amount={amount} onAmountChange={setAmount}

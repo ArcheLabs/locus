@@ -9,8 +9,8 @@ import {formatUnits,parseUnits} from "../../sdk/src/amount.js";
 export type Pool = {x:bigint;y:bigint;supply:bigint;shares:bigint};
 const show=(n:bigint)=>formatUnits(n,4);
 const cap=4000000000n;
-export function Market({swap,pool,icon,connected,busy,writable,dot,usdt,refresh,connect,review}:{
-  swap:boolean;pool?:Pool;icon:(key:string)=>ReactNode;connected:boolean;busy:boolean;writable:boolean;
+export function Market({symbol,swap,pool,icon,connected,busy,writable,dot,usdt,refresh,connect,review}:{
+  symbol:string;swap:boolean;pool?:Pool;icon:(key:string)=>ReactNode;connected:boolean;busy:boolean;writable:boolean;
   dot:bigint;usdt:bigint;refresh:()=>void;connect:()=>void;
   review:(action:string,args:Record<string,bigint>,summary:string)=>void;
 }){
@@ -22,7 +22,7 @@ export function Market({swap,pool,icon,connected,busy,writable,dot,usdt,refresh,
   const remove=!swap && mode==="remove";
   const {x,y,supply,shares}=pool??{x:0n,y:0n,supply:0n,shares:0n};
   const direction=reverse && swap;
-  const input=direction?"USDT":"DOT",output=direction?"DOT":"USDT";
+  const input=direction?"USDT":symbol,output=direction?symbol:"USDT";
   const a=direction?y:x,b=direction?x:y;
   const balance=direction?usdt:dot;
   let n=0n;
@@ -40,18 +40,18 @@ export function Market({swap,pool,icon,connected,busy,writable,dot,usdt,refresh,
   function confirm(){
     if(swap)review("swap",{direction:direction?1n:0n,amount:n,minimum:out},show(n)+" "+input+" → "+show(out)+" "+output);
     else {
-      const coins=show(dx)+" DOT + "+show(dy)+" USDT";
-      const units=show(lp)+" LP";
+      const coins=show(dx)+" "+symbol+" + "+show(dy)+" USDT";
+      const units=show(lp)+" "+symbol+"/USDT LP";
       if(remove)review("removeLiquidity",{shares:lp,minDot:dx,minUsdt:dy},units+" → "+coins);
       else review("addLiquidity",{shares:lp,maxDot:dx,maxUsdt:dy},coins+" → "+units);
     }
   }
   return <section className="page page--narrow swap-page">
     <div className="card swap-card market">
-      <div className="market-heading"><strong>{direction?"USDT / DOT":"DOT / USDT"}</strong>
+      <div className="market-heading"><strong>{swap?input+" → "+output:tr("Liquidity","流动性")}</strong>
         <ActionButton size="small" icon={RefreshCw} disabled={busy} onClick={refresh}>{tr("Refresh","刷新")}</ActionButton></div>
       {!swap && <>
-        <div className="market-stats"><span>{tr("Pool reserves","池内储备")}</span><strong>{pool?<><span>{show(x)} DOT</span> · <span>{show(y)} USDT</span></>:"—"}</strong>
+        <div className="market-stats"><span>{tr("Pool reserves","池内储备")}</span><strong>{pool?<><span>{show(x)} {symbol}</span> · <span>{show(y)} USDT</span></>:"—"}</strong>
         <span>{tr("My position","我的仓位")}</span><strong>{connected && pool?show(shares)+" LP · "+Number(shares*1000000n/supply)/10000+"%":"—"}</strong></div>
         <SegmentedControl ariaLabel={t("common.liquidity")} options={[{value:"add",label:tr("Add","添加")},{value:"remove",label:tr("Remove","移除")}]}
           value={mode} onValueChange={v=>{change(v);set("");}}/>
@@ -66,7 +66,7 @@ export function Market({swap,pool,icon,connected,busy,writable,dot,usdt,refresh,
       {!remove && <AssetAmountInput id="market-out" selector={pair(output)} readOnly
         amount={n>0n?show(swap?out:dy):""} label={swap?tr("You receive","收到"):tr("Paired amount","配对数量")} ariaLabel={output}/>}
       {swap?<p className="swap-rate">{a?"1 "+input+" ≈ "+show(b*10000n/a)+" "+output+" · ":""}{tr("Fee","手续费")} 0.3%</p>:
-        <p className="swap-rate">{remove?show(dx)+" DOT + "+show(dy)+" USDT":tr("You receive ","预计获得 ")+show(lp)+" LP"}</p>}
+        <p className="swap-rate">{remove?show(dx)+" "+symbol+" + "+show(dy)+" USDT":tr("You receive ","预计获得 ")+show(lp)+" "+symbol+"/USDT LP"}</p>}
       {connected && amount && !valid && <small role="alert">{n<=0n?tr("Enter a positive amount with up to 4 decimals.","请输入正数，最多四位小数。"):
         n>maximum || (!swap && !remove && dy>usdt)?tr("Insufficient balance","余额不足"):tr("Amount outside pool limits","数量超出池子限制")}</small>}
       <ActionButton fullWidth variant="primary" disabled={connected && (!valid || !writable || busy)} onClick={connected?confirm:connect}>
