@@ -5,8 +5,8 @@ import type { nativeGateway } from "@jamscript/client/native";
 import { ActionButton } from "../src/components/ActionButton.js";
 import { useI18n } from "../src/i18n/I18nProvider.js";
 
-export function Faucet({writable,gateway,account,onPaid,scope}:{
-  writable:boolean; gateway: ReturnType<typeof nativeGateway>; account?:string; onPaid:()=>void; scope:string;
+export function Faucet({browserEnabled,writable,gateway,account,onPaid,scope}:{
+  browserEnabled:boolean; writable:boolean; gateway: ReturnType<typeof nativeGateway>; account?:string; onPaid:()=>void; scope:string;
 }) {
   const {language} = useI18n();
   const tr=(en:string,zh:string)=>language==="zh-Hans"?zh:en;
@@ -17,7 +17,7 @@ export function Faucet({writable,gateway,account,onPaid,scope}:{
   const [note,setNote]=useState("");
   const [busy,setBusy]=useState(false);
   const [confirmed,setConfirmed]=useState(false);
-  const valid=/^0x(00|05)[a-f0-9]{62}$/.test(target) && !/^0x..0{62}$/.test(target);
+  const valid=(/^0x(00|05)[a-f0-9]{62}$/.test(target) || (browserEnabled && /^0x(03|04)[a-f0-9]{62}$/.test(target))) && !/^0x..0{62}$/.test(target);
   useEffect(()=>{
     if(!id) return;
     let cancelled=false;

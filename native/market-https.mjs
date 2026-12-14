@@ -16,6 +16,7 @@ try{
   await page.locator(".search").fill("DOT");
   assert.equal(await page.locator(".asset-row").count(),1);
   await page.locator(".topbar .wallet-connect-button").click();
+  if(await page.locator('[data-wallet=pqc]').count())await page.locator('[data-wallet=pqc]').click();
   await page.getByRole("button",{name:"Import wallet"}).click();
   await page.locator(".native-file").waitFor();
   await page.locator(".modal-header button").click();

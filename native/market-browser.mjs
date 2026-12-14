@@ -15,6 +15,7 @@ try{
   await page.locator(".asset-row").first().waitFor();
   assert.equal(await page.locator(".asset-row").count(),6);
   await click(".topbar .wallet-connect-button");
+  if(await page.locator('[data-wallet=pqc]').count())await page.locator('[data-wallet=pqc]').click();
   const password=randomBytes(22).toString("hex");
   for(const field of await page.locator("input[type=password]").all())await field.fill(password);
   await click(".jam-open");

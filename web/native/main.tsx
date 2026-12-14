@@ -7,7 +7,10 @@ import { useEffect, useState } from "react";
 import { Sidebar } from "../src/components/Sidebar.js";
 import { MobileNavigation } from "../src/components/MobileNavigation.js";
 import { routeFromPath, pathForRoute, type AppRoute } from "../src/navigation/routes.js";
-import { Vault, vaultKey } from "./Vault.js";
+import {WalletPicker,externalKey,names,restoreExternal,type ExternalWallet} from "./External.js";
+import {watchBrowserSession} from "../src/session/connectors.js";
+import {IdentityIcon} from "../src/components/IdentityIcon.js";
+import { vaultKey } from "./Vault.js";
 import { Faucet } from "./Faucet.js";
 import { nativeTransactionId, nativeGateway, nativeWallet, type NativeAbi, type NativeStatus } from "@jamscript/client/native";
 import { formatUnits, parseUnits } from "../../sdk/src/amount.js";
@@ -28,11 +31,12 @@ type Asset = {
   key: string; symbol: string; name: string; category: "crypto" | "equity-demo";
   assetId: string; decimals: number; totalSupply: string; icon: "dot" | "mini" | "usdt" | "ticker";
 };
-declare const __LOCUS_NATIVE__: { local:boolean; previousHash?:string; service: number; abi: NativeAbi & {codeHash:string}; issuer:string; assets: Asset[] };
-const { service, abi, issuer, assets, local, previousHash } = __LOCUS_NATIVE__;
+declare const __LOCUS_NATIVE__: { local:boolean; previousHashes:string[]; service: number; abi: NativeAbi & {codeHash:string}; issuer:string; assets: Asset[] };
+const { service, abi, issuer, assets, local, previousHashes } = __LOCUS_NATIVE__;
 const gateway = nativeGateway(location.origin, service, abi.codeHash, local);
-const archive = previousHash ? nativeGateway(location.origin, service, previousHash, true) : undefined;
-type Wallet = ReturnType<typeof nativeWallet>;
+const archives = previousHashes.map(hash=>({hash,api:nativeGateway(location.origin,service,hash,true)}));
+type Wallet = ReturnType<typeof nativeWallet>|ExternalWallet;
+const browserEnabled=abi.browserWallets==="native-v1";
 const word = (s:string) => "0x" + Array.from(new TextEncoder().encode(s), x => x.toString(16).padStart(2,"0")).join("").padEnd(64,"0");
 
 async function verifyCatalog() {
@@ -57,6 +61,8 @@ export function Application() {
   const { language, t } = useI18n();
   const tr = (en:string, zh:string) => language === "zh-Hans" ? zh : en;
   const [wallet,setWallet] = useState<Wallet>();
+  const external=wallet && "session" in wallet?wallet:undefined;
+  const [restoring,setRestoring]=useState(true);
   const [writable,setWritable] = useState<boolean>();
   useEffect(()=>{
     let cancelled=false;
@@ -84,7 +90,7 @@ export function Application() {
   const balance = (a:Asset) => BigInt(balances[a.key] ?? "0");
   let units = 0n;
   try { units = parseUnits(amount, selected.decimals); } catch { /* Incomplete amount. */ }
-  const valid = /^0x(05|00)[0-9a-f]{62}$/.test(to) && !/^0x..0{62}$/.test(to) && to !== wallet?.address;
+  const valid = (/^0x(05|00)[0-9a-f]{62}$/.test(to) || (browserEnabled && /^0x(03|04)[0-9a-f]{62}$/.test(to))) && !/^0x..0{62}$/.test(to) && to !== wallet?.address;
   const canSend = writable===true && !!wallet && slot > 0 && valid && units > 0n && units <= balance(selected);
   const unavailable = tr("Unable to verify this deployment. Refresh to retry.", "无法核验部署，请刷新重试。");
 
@@ -111,7 +117,7 @@ export function Application() {
   const [search,find]=useState("");
   const [review,setReview]=useState<{name:string;args:Record<string,bigint|string>;summary:string}>();
   const scope=service+"."+abi.codeHash;
-  const connect=()=>show("connect");
+  const connect=()=>{if(!restoring)show("connect");};
   async function readPool(account?:Wallet){
     if(!hasPool)return;
     const result=await gateway.query("getPool",[issuer]);
@@ -124,11 +130,18 @@ export function Application() {
   useEffect(()=>{
     let alive=true;
     const record=localStorage.getItem(vaultKey);
-    void resume(scope,record).then(current=>{
+    const saved=browserEnabled && sessionStorage.getItem(externalKey);
+    const restored=saved?restoreExternal(scope):resume(scope,record);
+    void restored.then(current=>{
       if(!alive){current?.lock();return;}
       if(current) open(current);
       else void readPool().catch(()=>setError(unavailable));
-    }).catch(()=>{disconnect();void readPool().catch(()=>setError(unavailable));});
+    }).catch(()=>{
+      if(!alive)return;
+      if(saved)sessionStorage.removeItem(externalKey);
+      else disconnect();
+      void readPool().catch(()=>setError(unavailable));
+    }).finally(()=>{if(alive)setRestoring(false);});
     return ()=>{alive=false;};
   },[]);
   const asset=(key:string)=>assets.find(a=>a.key===key)!;
@@ -145,8 +158,9 @@ export function Application() {
   const [ids,setIds] = useState<string[]>([]);
   const historyKey = (address:string,hash=abi.codeHash) => ["jam",service,hash,address].join(".");
   const readIds=(key:string)=>(localStorage.getItem(key)??"").split(",").filter(id=>/^[a-f0-9]{64}$/.test(id)).slice(0,30);
-  const [archived,setArchived]=useState<string[]>([]);
-  const status=(id:string)=>(archive && archived.includes(id)?archive:gateway).status(id);
+  const archived = new Map(wallet?archives.flatMap(({hash,api})=>
+    readIds(historyKey(wallet.address,hash)).map(id=>[id,api] as const)):[]);
+  const status=(id:string)=>(archived.get(id)??gateway).status(id);
   function navigate(route: AppRoute) {
     if (!routes.includes(route)) return;
     history.pushState(null,"",pathForRoute(route,"/"));
@@ -155,13 +169,19 @@ export function Application() {
   function open(current:Wallet) {
     show("");setWallet(current);
     setIds(readIds(historyKey(current.address)));
-    if(previousHash)setArchived(readIds(historyKey(current.address,previousHash)));
     void load(current);
   }
   function lock(){
-    disconnect();wallet?.lock();
+    sessionStorage.removeItem(externalKey);disconnect();wallet?.lock();
     location.reload();
   }
+  useEffect(()=>{
+    if(!external)return;
+    return watchBrowserSession(external.session,address=>{
+      const expected=external.session.address;
+      if(external.kind==="evm"?address?.toLowerCase()!==expected.toLowerCase():address!==expected)lock();
+    });
+  },[external]);
   function backup(){
     const data=localStorage.getItem(vaultKey);
     if(!wallet || !data || JSON.parse(data).address!==wallet.address) return;
@@ -184,12 +204,14 @@ export function Application() {
     if (!wallet || !review || !writable || busy) return;
     const {name,args}=review;
     setBusy(true); setError(""); setEvent(undefined);
+    let signed=false;
     try {
       const row = await refresh(wallet);
       const latest = row.value as Record<string,string> | null;
       if (name==="transfer" && BigInt(latest?.[selected.key] ?? 0) < units) throw Error("balance");
 
-      const packet = wallet.sign(abi,service,BigInt(row.nonce),name,args);
+      const packet = await wallet.sign(abi,service,BigInt(row.nonce),name,args);
+      signed=true;
       const id=nativeTransactionId(packet);
       const recent=[id,...ids.filter(previous=>previous!==id)].slice(0,30);
       setIds(recent);
@@ -207,14 +229,14 @@ export function Application() {
       await refresh(wallet);
       setAmount("");
     } catch {
-      setError(tr("Check the receipt and balances before retrying.", "请先核对回执和余额，再决定是否重试。"));
+      setError(!signed && external?tr("Signing was not completed. No transaction submitted.","未完成签名，交易未提交。"):tr("Check the receipt and balances before retrying.", "请先核对回执和余额，再决定是否重试。"));
     } finally { setBusy(false);show("");setReview(undefined); }
   }
 
   const title=page==="faucet"?tr("Faucet","水龙头"):t(page==="send"?"common.send":page==="activity"?"common.activity":page==="swap"?"common.swap":page==="liquidity"?"common.liquidity":"common.assets");
   const account = wallet?<button className="profile-pill profile-button identity-trigger" onClick={()=>show("account")}>
-    <ShieldCheck size={18}/>{wallet.address.slice(0,8)}…{wallet.address.slice(-5)}</button>:
-    <ActionButton variant="primary" className="wallet-connect-button" icon={WalletIcon} onClick={connect}>{t("common.connect")}</ActionButton>;
+    {external?<IdentityIcon kind={external.kind} size={18}/>:<ShieldCheck size={18}/>}{wallet.address.slice(0,8)}…{wallet.address.slice(-5)}</button>:
+    <ActionButton variant="primary" className="wallet-connect-button" loading={restoring} icon={WalletIcon} onClick={connect}>{t("common.connect")}</ActionButton>;
   const filters=[["all",t("common.all")],["crypto",t("common.crypto")],["equity-demo",t("common.equities")],["custom",t("common.custom")]];
   const visible=assets.filter(a=>(filter==="all" || a.category===filter) && (a.name+" "+a.symbol+" "+a.assetId).toLowerCase().includes(search.trim().toLowerCase()));
   const details=(a:Asset)=>{select(a);setAmount("");show("details");};
@@ -262,7 +284,7 @@ export function Application() {
         </div>}
       </aside>
     </section>}
-    {page==="faucet" && <div className="native-locus"><Faucet writable={writable===true} gateway={gateway} account={wallet?.address}
+    {page==="faucet" && !restoring && <div className="native-locus"><Faucet browserEnabled={browserEnabled} writable={writable===true} gateway={gateway} account={wallet?.address}
       scope={scope} onPaid={()=>{if(wallet)void load(wallet);}}/></div>}
     {(page==="swap" || page==="liquidity") && <Market key={page} swap={page==="swap"} pool={pool} icon={key=>icon(asset(key),28)}
       connected={!!wallet} busy={busy} writable={!!writable} dot={balance(asset("dot"))/1000000n} usdt={balance(asset("usdt"))/100n}
@@ -278,11 +300,11 @@ export function Application() {
         {wallet?t("common.send"):t("common.connect")}</ActionButton>
     </div></section>}
     {page==="activity" && <section className="page card swap-card jam-history">
-      {!wallet?<ActionButton onClick={connect}>{t("common.connect")}</ActionButton>:!ids.length && !archived.length?<p>{tr("No transactions on this device.","此设备暂无交易。")}</p>:
-        [...ids,...archived].map(id=><button key={id} className="native-row" onClick={async()=>{
+      {!wallet?<ActionButton onClick={connect}>{t("common.connect")}</ActionButton>:!ids.length && !archived.size?<p>{tr("No transactions on this device.","此设备暂无交易。")}</p>:
+        [...ids,...archived.keys()].map(id=><button key={id} className="native-row" onClick={async()=>{
           setError("");setEvent(undefined);
           try {setEvent(await status(id));} catch {setError(unavailable);}
-        }}><code>{id}</code>{archived.includes(id) && <small>{tr("Previous deployment","上个版本")}</small>}</button>)}
+        }}><code>{id}</code>{archived.has(id) && <small>{tr("Previous deployment","上个版本")}</small>}</button>)}
     </section>}
     {event && <div className="page page--narrow native-receipt" data-status={event.state} role="status">
         <strong>{done?(event.wroteState?tr("Transaction confirmed","交易已确认"):tr("No changes. Refresh the quote.","交易未生效，请刷新报价。")):event.state}</strong>
@@ -291,13 +313,15 @@ export function Application() {
     </div>}
     </main>
     <Modal open={dialog==="connect"} title={t("common.connect")} onClose={()=>{if(!unlocking)show("");}}>
-      <Vault scope={scope} open={open} pending={setUnlocking}/>
+      <WalletPicker enabled={browserEnabled} scope={scope} open={open} pending={setUnlocking}/>
     </Modal>
     <Modal open={dialog==="account"} title={t("accounts.center")} onClose={()=>show("")} footer={<div className="market">
-      <ActionButton icon={Download} fullWidth onClick={backup}>{tr("Back up wallet","备份钱包")}</ActionButton>
+      {!external && <ActionButton icon={Download} fullWidth onClick={backup}>{tr("Back up wallet","备份钱包")}</ActionButton>}
       <ActionButton icon={Unplug} fullWidth variant="danger" disabled={busy} onClick={lock}>{tr("Disconnect","断开连接")}</ActionButton>
     </div>}>
-      {wallet && <div className="market"><strong>{wallet.address.startsWith("0x05")?"ML-DSA-65":"Ed25519"}</strong>
+      {wallet && <div className="market">{external?<><strong>{names[external.kind]}</strong><code>{external.session.address}</code></>:
+          <strong>{wallet.address.startsWith("0x05")?"ML-DSA-65":"Ed25519"}</strong>}
+        <small>{tr("DevNode address","DevNode 地址")}</small>
         <code data-address={wallet.address}>{wallet.address}</code>
         <ActionButton icon={Copy} onClick={async()=>{await navigator.clipboard.writeText(wallet.address);setCopied(true);}}>
           {copied?t("common.copied"):t("common.copy")}</ActionButton></div>}

@@ -1,4 +1,5 @@
 # Locus DevNode 交易池预览
+当前外部钱包版本已迁移至独立目录，详见 [浏览器钱包部署说明](WALLETS.md)。
 
 2026-12-14，北京时间。服务 2110541193 的旧库位于 /var/lib/private/locus-devnode-state，旧程序位于 /opt/locus-devnode。旧库保留在高度 5。升级沿用服务号、六种资产、余额、nonce、历史回执和水龙头领取记录，使用独立签名域和新代码哈希。钱包地址保持一致。主服务仍为 locus-devnode.service，market.conf 将程序和数据分别切换到 /opt/locus-amm 和 /var/lib/private/locus-amm-state。旧安装脚本不再适用于交易池版本。
 

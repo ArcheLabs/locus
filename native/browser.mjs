@@ -21,6 +21,7 @@ async function create(kind,width) {
   page.setDefaultTimeout(local?90000:15000);
   await page.goto(origin+"/");
   await page.locator(".wallet-connect-button:visible").first().click();
+  if(await page.locator('[data-wallet=pqc]').count())await page.locator('[data-wallet=pqc]').click();
   const secret = randomBytes(24).toString("hex");
   const password = page.getByLabel("Password",{exact:true});
   await page.getByRole("button",{name:kind}).click();
@@ -38,6 +39,7 @@ async function create(kind,width) {
   const other=await browser.newPage({locale:"en-US"});
   await other.goto(page.url());
   await other.locator(".wallet-connect-button:visible").first().click();
+  if(await other.locator('[data-wallet=pqc]').count())await other.locator('[data-wallet=pqc]').click();
   await other.getByRole("button",{name:"Import wallet"}).click();
   await other.locator('input[type=file]').setInputFiles(backup);
 
@@ -50,6 +52,7 @@ async function create(kind,width) {
   await page.locator(".wallet-connect-button:visible").first().waitFor();
   await page.reload();
   await page.locator(".wallet-connect-button:visible").first().click();
+  if(await page.locator('[data-wallet=pqc]').count())await page.locator('[data-wallet=pqc]').click();
   await password.fill("incorrect-password");
   await page.getByRole("button",{name:"Unlock",exact:true}).click();
   await page.getByRole("alert").waitFor();

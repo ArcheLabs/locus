@@ -35,7 +35,8 @@ class FaucetSigner:
         if not isinstance(body,dict) or set(body)!={"address"}:
             raise ValueError("expected address only")
         target = address(body["address"])
-        if target[0] not in (0,5) or not any(target[1:]) or target == self.owner:
+        tags = (0,3,4,5) if self.gateway.abi.get("browserWallets") == "native-v1" else (0,5)
+        if target[0] not in tags or not any(target[1:]) or target == self.owner:
             raise ValueError("invalid recipient")
         return target
 

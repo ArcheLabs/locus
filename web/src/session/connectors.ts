@@ -270,3 +270,16 @@ export function watchBrowserSession(session: LocusWebSession, onAccountChanged: 
   }
   return () => undefined;
 }
+
+/** Wallet Standard raw message signing for the native DevNode packet. */
+export async function signSolanaMessage(session: LocusWebSession, message: Uint8Array) {
+  const wallet = solanaWallets().find(w => session.connectionId === w.name + "::" + session.address);
+  const account = wallet?.accounts.find(a => a.address === session.address);
+  const api = solanaSignMessageApi(wallet);
+  if (!account || !api) throw Error("Solana account disconnected");
+  const [output] = await api.signMessage({account, message:message.slice()});
+  if (!output || output.signedMessage.length !== message.length ||
+      !message.every((byte,i) => byte === output.signedMessage[i]) ||
+      (output.signatureType && output.signatureType !== "ed25519")) throw Error("Invalid Solana message");
+  return output.signature;
+}
