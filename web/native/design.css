@@ -144,3 +144,8 @@ html[data-theme="dark"] .asset-icon--mini {background:#544bf1}
   .market-stats strong + span {margin-top:8px}
 }
 .local-algorithm {display:flex;align-items:center;justify-content:center;gap:8px;color:var(--accent);font-weight:650}
+.vault-field {display:grid;gap:6px;text-align:left;min-width:0}
+.vault-field label {font-size:13px;font-weight:600;cursor:text}
+.vault-field .field-message {margin:0}
+.vault-field .field-message--error {color:var(--danger-strong)}
+.vault-field input[aria-invalid=true] {border-color:var(--danger)}

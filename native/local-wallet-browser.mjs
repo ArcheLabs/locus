@@ -34,6 +34,24 @@ async function account(page){
 }
 try{
   const page=await open(old);
+  const first=page.getByLabel("Password",{exact:true});
+  const repeat=page.getByLabel("Confirm password",{exact:true});
+  const create=page.locator(".jam-open");
+  assert.match(await page.locator("#vault-length").innerText(),/12/);
+  for(const n of [6,11,12]){
+    await first.fill(password.slice(0,n));
+    await repeat.fill(password.slice(0,n));
+    assert.equal(await create.isEnabled(),n===12);
+    assert.equal(await first.getAttribute("aria-invalid"),String(n<12));
+    assert.ok(await page.locator("#vault-length").isVisible());
+  }
+  await repeat.fill(password.slice(0,12)+"x");
+  assert.ok(await create.isDisabled());
+  assert.ok(await page.locator("#vault-mismatch").isVisible());
+  await repeat.fill(password.slice(0,12));
+  assert.ok(await create.isEnabled());
+  assert.equal(await page.locator("#vault-mismatch").count(),0);
+  console.log("PASS: length 6/11/12, mismatch and correction");
   await submit(page);
   const address=await account(page);
   assert.match(address,/^0x05/);
@@ -47,6 +65,7 @@ try{
   await page.close();
   const other=await open();
   await other.getByRole("button",{name:"Import wallet"}).click();
+  assert.equal(await other.locator("#vault-length").count(),0);
   const upload=buffer=>other.locator('input[type=file]').setInputFiles({name:"backup.json",mimeType:"application/json",buffer});
   await upload(Buffer.from(old));
   await submit(other);

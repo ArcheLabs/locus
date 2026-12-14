@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { remember, localKind as kind, localRecord, vaultKey } from "./session.js";
 import { SegmentedControl } from "../src/components/SegmentedControl.js";
+import { FieldMessage } from "../src/forms/FieldMessage.js";
 import { ShieldCheck } from "lucide-react";
 import { nativeWallet } from "@jamscript/client/native";
 
 import { useI18n } from "../src/i18n/I18nProvider.js";
 import { encryptPqcSeed, withDecryptedPqcSeed } from "../src/session/pqcKeyBackup.js";
 
+const minLength = 12;
 export type Wallet = ReturnType<typeof nativeWallet>;
 
 export function Vault({open,scope,pending}: {pending:(value:boolean)=>void;scope:string;open: (wallet:Wallet)=>void}) {
@@ -20,8 +22,14 @@ export function Vault({open,scope,pending}: {pending:(value:boolean)=>void;scope
   const [error,setError] = useState("");
   const [mode,setMode]=useState("create");
   const creating = !stored && mode==="create";
+  const tooShort = creating && password.length < minLength;
+  const mismatch = creating && confirmation.length > 0 && password !== confirmation;
+  const canSubmit = !busy && !!password && (creating
+    ? !tooShort && password === confirmation
+    : !!stored || !!file);
+  const requirement = tr(`At least ${minLength} characters`, `至少 ${minLength} 位`);
   async function submit(){
-    if (busy || !password || (creating && (password.length<12 || confirmation!==password))) return;
+    if (!canSubmit) return;
     setBusy(true);pending(true);
     setError("");
     let wallet: Wallet | undefined;
@@ -68,10 +76,23 @@ export function Vault({open,scope,pending}: {pending:(value:boolean)=>void;scope
         onValueChange={v=>{if(!busy){setMode(v);setFile(undefined);setPassword("");confirm("");setError("");}}}
         options={[{value:"create",label:tr("Create wallet","创建钱包")},{value:"import",label:tr("Import wallet","导入钱包")}]}/>}
       {!stored && !creating && <label className="native-file">{file?.name ?? tr("Select backup file","选择备份文件")}<input className="sr-only" type="file" accept=".json" disabled={busy} onChange={e=>setFile(e.target.files?.[0])}/></label>}
-      <input className="native-to" type="password" disabled={busy} aria-label={tr("Password","密码")} placeholder={creating?tr("Password · 12+ characters","密码 · 至少 12 位"):tr("Password","密码")} autoComplete={creating?"new-password":"current-password"} value={password} onChange={e=>setPassword(e.target.value)}/>
-      {creating && <input type="password" className="native-to" aria-label={tr("Confirm password","确认密码")} placeholder={tr("Confirm password","确认密码")} autoComplete="new-password" disabled={busy} value={confirmation} onChange={e=>confirm(e.target.value)}/>}
+      <div className="vault-field">
+        <label htmlFor="vault-password">{tr("Password","密码")}</label>
+        <input id="vault-password" className="native-to" type="password" disabled={busy}
+          aria-describedby={creating?"vault-length":undefined} aria-invalid={tooShort && !!password}
+          autoComplete={creating?"new-password":"current-password"} value={password}
+          onChange={e=>{setPassword(e.target.value);setError("");}}/>
+        {creating && <FieldMessage id="vault-length" error={tooShort && password?requirement:null}>{requirement}</FieldMessage>}
+      </div>
+      {creating && <div className="vault-field">
+        <label htmlFor="vault-confirm">{tr("Confirm password","确认密码")}</label>
+        <input id="vault-confirm" type="password" className="native-to" autoComplete="new-password"
+          aria-invalid={mismatch} aria-describedby={mismatch?"vault-mismatch":undefined}
+          disabled={busy} value={confirmation} onChange={e=>{confirm(e.target.value);setError("");}}/>
+        {mismatch && <FieldMessage id="vault-mismatch" error={tr("Passwords do not match.","两次输入的密码不一致。")}/>}
+      </div>}
       {error && <p role="alert">{error}</p>}
-      <button type="submit" className="jam-open" disabled={busy || (!stored && !creating && !file) || !password || (creating && (password.length<12 || password!==confirmation))}>{busy?"…":stored?tr("Unlock","解锁"):creating?tr("Create wallet","创建钱包"):tr("Import","导入")}</button>
+      <button type="submit" className="jam-open" disabled={!canSubmit}>{busy?"…":stored?tr("Unlock","解锁"):creating?tr("Create wallet","创建钱包"):tr("Import","导入")}</button>
       <p>{tr("DevNet only. Keep an encrypted backup and your password.","仅限开发网。请妥善保存加密备份和密码。")}</p>
     </section>
   </form>;
