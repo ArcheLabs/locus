@@ -1,0 +1,14 @@
+/swap 200
+/liquidity 200
+/liquidity/new 200
+/send 200
+/faucet 200
+/activity 200
+{ x: '10000000', y: '50000000', supply: '10000000' } {
+  service: 2110541193,
+  codeHash: '0x8d15f15653a92f723225c3e7ef0da5444bba0466ccb7aaf483d609734354b5be',
+  height: 7,
+  confirmation: 'local',
+  finalized: false,
+  writable: true
+} PASS

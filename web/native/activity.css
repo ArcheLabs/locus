@@ -1,0 +1,38 @@
+.activity-scroll { min-width: 0; overflow-x: auto; }
+.activity-list { width: 100%; min-width: 400px; border-collapse: collapse; }
+.activity-list th, .activity-list td { padding: 14px 12px; text-align: left; }
+.activity-list th {
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.activity-list th:first-child { border-radius: 9px 0 0 9px; }
+.activity-list th:last-child { border-radius: 0 9px 9px 0; }
+.activity-list tbody tr + tr { border-top: 1px solid var(--border); }
+.activity-list th:last-child, .activity-list .activity-result { text-align: right; }
+.activity-archive, .activity-time { color: var(--text-secondary); font-size: 12px; }
+.activity-archive { display: block; margin-top: 4px; }
+.activity-time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.activity-status {
+  display: inline-block;
+  white-space: nowrap;
+  border-radius: 20px;
+  padding: 4px 9px;
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.activity-status[data-state="success"] {
+  background: color-mix(in srgb, var(--success) 13%, var(--surface));
+  color: color-mix(in srgb, var(--success) 55%, var(--text));
+}
+
+.activity-status[data-state="error"] {
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+  color: color-mix(in srgb, var(--danger) 65%, var(--text));
+}

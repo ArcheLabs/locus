@@ -1,0 +1,24 @@
+[Unit]
+Description=Locus Jamixir development app and signed gateway
+After=docker.service
+Requires=docker.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=/var/lib/locus-jam
+Environment=DOCKER_CONFIG=/run/locus-jam
+RuntimeDirectory=locus-jam
+ExecStart=/usr/bin/python3 -I -B /var/lib/locus-jam/server/start.py
+Restart=always
+RestartSec=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/locus-jam-claims
+ProtectHome=yes
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_SETUID CAP_SETGID CAP_SYS_PTRACE
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

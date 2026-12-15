@@ -22,3 +22,17 @@ test("PQC backup round-trips and clears the restored seed after use", async () =
   await assert.rejects(withDecryptedPqcSeed(backup.slice(1), password, assert.fail), /Unsupported/);
   await assert.rejects(encryptPqcSeed(new Uint8Array(31), password), /seed length/);
 });
+
+for (const kind of ["ml-dsa-65","ed25519"]) {
+  test("JAM " + kind + " backup is isolated from other wallet formats", async () => {
+    const seed = crypto.getRandomValues(new Uint8Array(32));
+    const password = "local dev fixture";
+    const backup = await encryptPqcSeed(seed,password,kind);
+    await withDecryptedPqcSeed(backup,password,bytes=>assert.deepEqual(bytes,seed),kind);
+    await assert.rejects(withDecryptedPqcSeed(backup,password,assert.fail));
+    await assert.rejects(withDecryptedPqcSeed(backup,password,assert.fail,kind==="ed25519"?"ml-dsa-65":"ed25519"));
+    await assert.rejects(withDecryptedPqcSeed(backup,"wrong",assert.fail,kind));
+    backup[backup.length-1]^=1;
+    await assert.rejects(withDecryptedPqcSeed(backup,password,assert.fail,kind));
+  });
+}

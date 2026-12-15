@@ -94,7 +94,7 @@ type VerifiedPolkadotSignature = {
   messageMode: "raw" | "bytes-wrapper";
 };
 
-function verifyWalletSignature(
+export function verifyWalletSignature(
   message: Uint8Array,
   signature: Uint8Array,
   accountId: Uint8Array,

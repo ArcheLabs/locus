@@ -4,8 +4,10 @@ const ivLength = 12;
 const tagLength = 16;
 const iterations = 600_000;
 
-const header = new TextEncoder().encode("LOCUS-ML-DSA-65-KEY-V1");
-const backupLength = header.length + saltLength + ivLength + seedLength + tagLength;
+type SeedFormat = "pqc" | "ml-dsa-65" | "ed25519";
+function backupHeader(format: SeedFormat) {
+  return new TextEncoder().encode(format === "pqc" ? "LOCUS-ML-DSA-65-KEY-V1" : "LOCUS-JAM-V1-" + format);
+}
 
 async function deriveKey(password: string, salt: Uint8Array<ArrayBuffer>): Promise<CryptoKey> {
   if (password.length === 0) throw new Error("A backup password is required");
@@ -24,7 +26,9 @@ async function deriveKey(password: string, salt: Uint8Array<ArrayBuffer>): Promi
   }
 }
 
-export async function encryptPqcSeed(seed: Uint8Array, password: string): Promise<Uint8Array> {
+export async function encryptPqcSeed(seed: Uint8Array, password: string, format: SeedFormat = "pqc"): Promise<Uint8Array> {
+  const header = backupHeader(format);
+  const backupLength = header.length + saltLength + ivLength + seedLength + tagLength;
   if (seed.length !== seedLength) throw new Error("Invalid ML-DSA-65 seed length");
   const plaintext = Uint8Array.from(seed);
   try {
@@ -51,7 +55,10 @@ export async function withDecryptedPqcSeed<T>(
   backup: Uint8Array,
   password: string,
   useSeed: (seed: Uint8Array) => T | Promise<T>,
+  format: SeedFormat = "pqc",
 ): Promise<T> {
+  const header = backupHeader(format);
+  const backupLength = header.length + saltLength + ivLength + seedLength + tagLength;
   if (
     backup.length !== backupLength ||
     header.some((byte, index) => byte !== backup[index])

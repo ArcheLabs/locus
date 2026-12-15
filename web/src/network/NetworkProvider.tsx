@@ -1,10 +1,10 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from "react";
 import { bootstrapNetwork } from "./bootstrap.js";
 import { defaultNetworkFromEnv, isExplicitSelection, isNetworkId, loadRuntimeNetworkConfig, NETWORK_STORAGE_KEY, readNetworkSelection } from "./config.js";
 import { resolveLocusMode } from "./mode.js";
 import { NetworkBootstrapError, type NetworkContextValue, type LocusNetworkId, type NetworkStatus } from "./types.js";
 
-const NetworkContext = createContext<NetworkContextValue | null>(null);
+import { NetworkContext } from "./context.js";
 
 function initialNetwork(): LocusNetworkId {
   return readNetworkSelection() ?? defaultNetworkFromEnv() ?? "local";

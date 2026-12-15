@@ -1,0 +1,264 @@
+{
+  "date": "2026-12-13 UTC+8",
+  "service": {
+    "service": 1372934985,
+    "codeHash": "0x17867bf456e6194a7da628b545ccda8ca90c5bd6234fcda24089a8dad5fa0b72",
+    "workPackage": "c27f0c934998d1092a47e41ecf0fcea75067f4ea7dc7b9ffc46aa16345e8ad25",
+    "finalizedHeader": "ZQusS99r1cGG+JIks/l9hP9ysSHUfSJFJPhN7MCDWo8="
+  },
+  "sender": {
+    "address": "0x003aa6eda126b9ea32925f9ff38853f4a4569fe89470ba7d1cc7cacba4a36eba",
+    "kind": "ed25519",
+    "profile": "dual-v1"
+  },
+  "recipient": {
+    "address": "0x055575434ac883229ec9ce3440ad7600c6f6430072f255bf7933ec88e62ea649",
+    "kind": "ml-dsa-65",
+    "profile": "dual-v1"
+  },
+  "funding": {
+    "service": 1372934985,
+    "action": "transfer",
+    "codeHash": "0x17867bf456e6194a7da628b545ccda8ca90c5bd6234fcda24089a8dad5fa0b72",
+    "workPackage": "da97b547f93f9c3ff5d6a2af97e2added413805647a2bf408f5f3fba0d2e1ed4",
+    "finalizedHeader": "dJixLYXXFtMCPtpAacMT36DxtMfP3I3UJ3uU3/OQWEk=",
+    "accumulatedSlot": 10234809,
+    "payloadBytes": 5382,
+    "id": "68a4dc477004585c81349fcd8b83628ae7b4f80bbccdace7ed52d9f39c7c9c4e",
+    "state": "finalized",
+    "signer": "0x05ca7cc780868dfbc24fb9d644f698eb492aadc44f9292b262b7486a18157d9a",
+    "nonce": "3",
+    "nextNonce": "4",
+    "wroteState": true
+  },
+  "claim": {
+    "id": "aa27b5b20fc05f2cc8fb7ee60f13ed37058973a8179e2a8ed48a5b9d577f18ad",
+    "state": "finalized",
+    "workPackage": "6fc17ddb40cc891a437a0fbcb1c2249bc84c3b9f09ea0a91cff22b1df69a7e3c",
+    "anchor": "6wBHrma9hRkhF8sYJJoLUqmJfJc+akclg8PgOQTSidI=",
+    "service": 1372934985,
+    "codeHash": "0x17867bf456e6194a7da628b545ccda8ca90c5bd6234fcda24089a8dad5fa0b72",
+    "finalizedHeader": "mqQwV/8802RIImkr51IVVs7FE56C2ZRLBFGSNggZkjk=",
+    "accumulatedSlot": 10234841,
+    "signer": "0x003aa6eda126b9ea32925f9ff38853f4a4569fe89470ba7d1cc7cacba4a36eba",
+    "nonce": "0",
+    "nextNonce": "1",
+    "wroteState": true,
+    "action": "transfer",
+    "payloadBytes": 217
+  },
+  "before": {
+    "service": 1372934985,
+    "codeHash": "0x17867bf456e6194a7da628b545ccda8ca90c5bd6234fcda24089a8dad5fa0b72",
+    "finalized": {
+      "header_hash": "HOnob1SYA7bBd9wJADNQHVrQIN+e5zEHNZ3bJMtANR0=",
+      "slot": 10234847
+    },
+    "rows": [
+      {
+        "address": "0x05ca7cc780868dfbc24fb9d644f698eb492aadc44f9292b262b7486a18157d9a",
+        "value": {
+          "dot": "9988000000000000",
+          "mini": "100000000000000",
+          "usdt": "10000000000000",
+          "aapl": "10000000000",
+          "nvda": "10000000000",
+          "tsla": "10000000000"
+        },
+        "nonce": "4"
+      },
+      {
+        "address": "0x05bc99867cf4d3997cd9dd602e619c0db838aeccefbbd7d3d618ee23b3ed5e8d",
+        "value": {
+          "dot": "750000000000",
+          "mini": "0",
+          "usdt": "0",
+          "aapl": "0",
+          "nvda": "0",
+          "tsla": "0"
+        },
+        "nonce": "1"
+      },
+      {
+        "address": "0x00f613b3edc241caa7b09de3d403d02c1f7c9e84f39521aeee1c79723d592bc0",
+        "value": {
+          "dot": "250000000000",
+          "mini": "0",
+          "usdt": "0",
+          "aapl": "0",
+          "nvda": "0",
+          "tsla": "0"
+        },
+        "nonce": "1"
+      },
+      {
+        "address": "0x053b114b8f3ee4e606c3a052f23090ff58e355e7dd53f2d21c0925095196510c",
+        "value": {
+          "dot": "1000000000000",
+          "mini": "0",
+          "usdt": "0",
+          "aapl": "0",
+          "nvda": "0",
+          "tsla": "0"
+        },
+        "nonce": "0"
+      },
+      {
+        "address": "0x003aa6eda126b9ea32925f9ff38853f4a4569fe89470ba7d1cc7cacba4a36eba",
+        "value": {
+          "dot": "9000000000000",
+          "mini": "0",
+          "usdt": "0",
+          "aapl": "0",
+          "nvda": "0",
+          "tsla": "0"
+        },
+        "nonce": "1"
+      },
+      {
+        "address": "0x055575434ac883229ec9ce3440ad7600c6f6430072f255bf7933ec88e62ea649",
+        "value": {
+          "dot": "1000000000000",
+          "mini": "0",
+          "usdt": "0",
+          "aapl": "0",
+          "nvda": "0",
+          "tsla": "0"
+        },
+        "nonce": "0"
+      }
+    ]
+  },
+  "after": {
+    "service": 1372934985,
+    "codeHash": "0x17867bf456e6194a7da628b545ccda8ca90c5bd6234fcda24089a8dad5fa0b72",
+    "finalized": {
+      "header_hash": "6mkEoqyow5BxxETCyc+1yo9pMjsxQc28ON9/oEEOqx4=",
+      "slot": 10234849
+    },
+    "rows": [
+      {
+        "address": "0x05ca7cc780868dfbc24fb9d644f698eb492aadc44f9292b262b7486a18157d9a",
+        "value": {
+          "dot": "9988000000000000",
+          "mini": "100000000000000",
+          "usdt": "10000000000000",
+          "aapl": "10000000000",
+          "nvda": "10000000000",
+          "tsla": "10000000000"
+        },
+        "nonce": "4"
+      },
+      {
+        "address": "0x05bc99867cf4d3997cd9dd602e619c0db838aeccefbbd7d3d618ee23b3ed5e8d",
+        "value": {
+          "dot": "750000000000",
+          "mini": "0",
+          "usdt": "0",
+          "aapl": "0",
+          "nvda": "0",
+          "tsla": "0"
+        },
+        "nonce": "1"
+      },
+      {
+        "address": "0x00f613b3edc241caa7b09de3d403d02c1f7c9e84f39521aeee1c79723d592bc0",
+        "value": {
+          "dot": "250000000000",
+          "mini": "0",
+          "usdt": "0",
+          "aapl": "0",
+          "nvda": "0",
+          "tsla": "0"
+        },
+        "nonce": "1"
+      },
+      {
+        "address": "0x053b114b8f3ee4e606c3a052f23090ff58e355e7dd53f2d21c0925095196510c",
+        "value": {
+          "dot": "1000000000000",
+          "mini": "0",
+          "usdt": "0",
+          "aapl": "0",
+          "nvda": "0",
+          "tsla": "0"
+        },
+        "nonce": "0"
+      },
+      {
+        "address": "0x003aa6eda126b9ea32925f9ff38853f4a4569fe89470ba7d1cc7cacba4a36eba",
+        "value": {
+          "dot": "9000000000000",
+          "mini": "0",
+          "usdt": "0",
+          "aapl": "0",
+          "nvda": "0",
+          "tsla": "0"
+        },
+        "nonce": "1"
+      },
+      {
+        "address": "0x055575434ac883229ec9ce3440ad7600c6f6430072f255bf7933ec88e62ea649",
+        "value": {
+          "dot": "1000000000000",
+          "mini": "0",
+          "usdt": "0",
+          "aapl": "0",
+          "nvda": "0",
+          "tsla": "0"
+        },
+        "nonce": "0"
+      }
+    ]
+  },
+  "recovered": {
+    "id": "aa27b5b20fc05f2cc8fb7ee60f13ed37058973a8179e2a8ed48a5b9d577f18ad",
+    "state": "finalized",
+    "service": 1372934985,
+    "codeHash": "0x17867bf456e6194a7da628b545ccda8ca90c5bd6234fcda24089a8dad5fa0b72",
+    "finalizedHeader": "6mkEoqyow5BxxETCyc+1yo9pMjsxQc28ON9/oEEOqx4=",
+    "accumulatedSlot": 10234841,
+    "signer": "0x003aa6eda126b9ea32925f9ff38853f4a4569fe89470ba7d1cc7cacba4a36eba",
+    "nonce": "0",
+    "nextNonce": "1",
+    "wroteState": true
+  },
+  "duplicate": {
+    "error": "cooldown",
+    "id": "aa27b5b20fc05f2cc8fb7ee60f13ed37058973a8179e2a8ed48a5b9d577f18ad",
+    "retryAt": 1797228234
+  },
+  "peers": {
+    "heads": [
+      {
+        "header_hash": "6mkEoqyow5BxxETCyc+1yo9pMjsxQc28ON9/oEEOqx4=",
+        "slot": 10234849
+      },
+      {
+        "header_hash": "6mkEoqyow5BxxETCyc+1yo9pMjsxQc28ON9/oEEOqx4=",
+        "slot": 10234849
+      },
+      {
+        "header_hash": "6mkEoqyow5BxxETCyc+1yo9pMjsxQc28ON9/oEEOqx4=",
+        "slot": 10234849
+      },
+      {
+        "header_hash": "6mkEoqyow5BxxETCyc+1yo9pMjsxQc28ON9/oEEOqx4=",
+        "slot": 10234849
+      },
+      {
+        "header_hash": "6mkEoqyow5BxxETCyc+1yo9pMjsxQc28ON9/oEEOqx4=",
+        "slot": 10234849
+      },
+      {
+        "header_hash": "6mkEoqyow5BxxETCyc+1yo9pMjsxQc28ON9/oEEOqx4=",
+        "slot": 10234849
+      }
+    ],
+    "reference": {
+      "header_hash": "6mkEoqyow5BxxETCyc+1yo9pMjsxQc28ON9/oEEOqx4=",
+      "slot": 10234849
+    },
+    "root": "c0jGZkAYt0ivDkmfDolbFvMUOpQvZCYtknz6K5jNlio="
+  }
+}
