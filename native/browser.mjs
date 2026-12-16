@@ -2,22 +2,16 @@
 import { chromium } from "playwright-core";
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 
 const read = name => JSON.parse(readFileSync(name, "utf8"));
-const {service,confirmation} = read("deploy.json");
-const local = confirmation === "local";
-const origin = local && process.env.LOCUS_TEST_FORK==="1" ? "http://127.0.0.1:17879" : local ? "http://127.0.0.1:17878" : "http://127.0.0.1:17877";
-const {assets,issuer} = read("src/catalog.json");
+assert.equal(read("deploy.json").confirmation,"local");
+const origin = process.env.LOCUS_TEST_FORK==="1" ? "http://127.0.0.1:17879" : "http://127.0.0.1:17878";
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM});
-const cli = (...args) => JSON.parse(execFileSync("nsenter", ["-t",execFileSync("docker",["inspect","-f","{{.State.Pid}}","locus-jam-dev"],{encoding:"utf8"}).trim(),"-n","jams","native",...args], {
-  encoding:"utf8", stdio:["ignore","pipe","inherit"], timeout:210000,
-}));
 async function create(width) {
   const page = await browser.newPage({viewport:{width,height:900},locale:"en-US"});
   page.on("pageerror", err => console.error(err.message));
-  page.setDefaultTimeout(local?90000:15000);
+  page.setDefaultTimeout(90000);
   await page.goto(origin+"/");
   await page.locator(".wallet-connect-button:visible").first().click();
   if(await page.locator('[data-wallet=pqc]').count())await page.locator('[data-wallet=pqc]').click();
@@ -102,36 +96,26 @@ try {
   const a = await create(1100);
   const b = await create(390);
   console.log(JSON.stringify({a:a.address,b:b.address}));
-  const dot = assets.find(x=>x.key==="dot");
-  let start;
-  if(local){
-    const page=await browser.newPage({viewport:{width:1100,height:900},locale:"en-US"});
-    page.setDefaultTimeout(90000);
-    await page.goto(origin+"/faucet");
-    await page.getByPlaceholder("0x…").fill(a.address);
-    const pending=page.waitForResponse(r=>r.url()===origin+"/v1/faucet");
-    await page.getByRole("button",{name:"Claim DOT"}).click();
-    const response=await pending;
-    assert.equal(response.status(),202);
-    const {id}=await response.json();
-    console.log(JSON.stringify({claim:id}));
-    await page.locator(".jam-faucet .native-receipt code").filter({hasText:id}).waitFor();
-    await page.setViewportSize({width:390,height:900});
-    await page.reload();
-    await page.locator('[data-paid="true"]').waitFor({timeout:190000});
-    assert.equal(await page.locator(".jam-faucet .native-receipt code").textContent(),id);
-    const duplicate=await page.request.post(origin+"/v1/faucet",{data:{address:a.address}});
-    assert.equal(duplicate.status(),429);
-    assert.equal((await duplicate.json()).id,id);
-    await page.screenshot({path:"claim.png",fullPage:true});
-    await page.close();
-  } else {
-    start = cli("query",String(service),"getPortfolio",issuer,"--abi","art/native.abi.json").values[issuer];
-    const funding = cli("call","art",String(service),"transfer","--key","issuer","--args",
-      JSON.stringify({assetId:dot.assetId, to:a.address, amount:100*10**dot.decimals}));
-    console.log(JSON.stringify(funding));
-    assert.equal(funding.wroteState,true);
-  }
+  const page=await browser.newPage({viewport:{width:1100,height:900},locale:"en-US"});
+  page.setDefaultTimeout(90000);
+  await page.goto(origin+"/faucet");
+  await page.getByPlaceholder("0x…").fill(a.address);
+  const pending=page.waitForResponse(r=>r.url()===origin+"/v1/faucet");
+  await page.getByRole("button",{name:"Claim DOT"}).click();
+  const response=await pending;
+  assert.equal(response.status(),202);
+  const {id}=await response.json();
+  console.log(JSON.stringify({claim:id}));
+  await page.locator(".jam-faucet .native-receipt code").filter({hasText:id}).waitFor();
+  await page.setViewportSize({width:390,height:900});
+  await page.reload();
+  await page.locator('[data-paid="true"]').waitFor({timeout:190000});
+  assert.equal(await page.locator(".jam-faucet .native-receipt code").textContent(),id);
+  const duplicate=await page.request.post(origin+"/v1/faucet",{data:{address:a.address}});
+  assert.equal(duplicate.status(),429);
+  assert.equal((await duplicate.json()).id,id);
+  await page.screenshot({path:"claim.png",fullPage:true});
+  await page.close();
   await refresh(a,"dot","100");
   await a.page.screenshot({path:"desktop.png",fullPage:true});
   const first = await send(a,b,"30");
@@ -139,23 +123,11 @@ try {
   await b.page.screenshot({path:"mobile.png",fullPage:true});
   const second = await send(b,a,"5");
   await refresh(a,"dot","75");
-  let state;
-  if(local){
-    const response=await a.page.request.post(origin+"/v1/query",
-      {data:{query:"getPortfolio",addresses:[a.address,b.address]}});
-    state=await response.json();
-    assert.equal(state.finalized,false);
-    assert.deepEqual(state.rows.map(r=>r.value.dot),["750000000000","250000000000"]);
-  } else {
-    state = cli("query",String(service),"getPortfolio",issuer,a.address,b.address,"--abi","art/native.abi.json","--nonces");
-    const scale = 10**dot.decimals;
-    assert.equal(state.values[a.address].dot,75*scale);
-    assert.equal(state.values[b.address].dot,25*scale);
-    for (const x of assets) {
-      assert.equal(BigInt(state.values[issuer][x.key]),BigInt(start[x.key])-(x===dot?100n*BigInt(scale):0n));
-      if (x!==dot) for (const wallet of [a,b]) assert.equal(state.values[wallet.address][x.key],0);
-    }
-  }
+  const portfolioResponse=await a.page.request.post(origin+"/v1/query",
+    {data:{query:"getPortfolio",addresses:[a.address,b.address]}});
+  const state=await portfolioResponse.json();
+  assert.equal(state.finalized,false);
+  assert.deepEqual(state.rows.map(r=>r.value.dot),["750000000000","250000000000"]);
   await a.verifyHistory(first);
   await b.verifyHistory(second);
   console.log("PASS",JSON.stringify(state));

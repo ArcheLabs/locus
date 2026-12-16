@@ -37,9 +37,9 @@ type Asset = {
   key: string; symbol: string; name: string; category: "crypto" | "equity-demo";
   assetId: string; decimals: number; totalSupply: string; icon: "dot" | "mini" | "usdt" | "ticker";
 };
-declare const __LOCUS_NATIVE__: { local:boolean; previousHashes:string[]; service: number; abi: NativeAbi & {codeHash:string}; issuer:string; assets: Asset[] };
-const { service, abi, issuer, assets, local, previousHashes } = __LOCUS_NATIVE__;
-const gateway = nativeGateway(location.origin, service, abi.codeHash, local);
+declare const __LOCUS_NATIVE__: { previousHashes:string[]; service: number; abi: NativeAbi & {codeHash:string}; issuer:string; assets: Asset[] };
+const { service, abi, issuer, assets, previousHashes } = __LOCUS_NATIVE__;
+const gateway = nativeGateway(location.origin, service, abi.codeHash, true);
 const archives = previousHashes.map(hash=>({hash,api:nativeGateway(location.origin,service,hash,true)}));
 type Wallet = ReturnType<typeof nativeWallet>|ExternalWallet;
 const browserEnabled=abi.browserWallets==="native-v1";
@@ -77,7 +77,7 @@ export function Application() {
       try {
         const response=await fetch("/v1/health",{cache:"no-store",signal:AbortSignal.timeout(10000)});
         const status=await response.json();
-        if(!cancelled) setWritable(response.ok && status.service===service && status.codeHash===abi.codeHash && status.writable===true && (status.confirmation==="local")===local);
+        if(!cancelled) setWritable(response.ok && status.service===service && status.codeHash===abi.codeHash && status.writable===true && status.confirmation==="local");
       } catch { if(!cancelled) setWritable(false); }
       if(!cancelled) timer=window.setTimeout(pollHealth,15000);
     }
@@ -108,7 +108,7 @@ export function Application() {
     await verifyCatalog();
     const snap = await gateway.query("getPortfolio", [current.address]);
     setBalances((snap.rows[0].value ?? {}) as Record<string,string>);
-    setSlot(snap.finalized===false ? snap.height : snap.finalized.slot);
+    setSlot(snap.height);
     await readPool(current);
     return snap.rows[0];
   }
@@ -141,7 +141,7 @@ export function Application() {
         ...(account?bases.map(a=>gateway.query("getPosition"+suffix(a),[account.address])):[])
       ]);
       if(id!==readId.current)return;
-      if(result.finalized===false && positions.some(p=>p.finalized!==false || p.height!==result.height))continue;
+      if(positions.some(p=>p.height!==result.height))continue;
       const snapshot:Record<string,Pool>={};
       for(const [i,a] of bases.entries()){
         const v=result.rows[i].value as Record<string,string>;
@@ -299,11 +299,11 @@ export function Application() {
     setNotice({id:receipt.id,transactionId:receipt.id,title,dismissible:true,
       tone:confirmed?"success":pending?"info":"error",autoDismissMs:confirmed?8000:undefined});
   }
-  return <div className="app-shell" data-locus-mode={local?"devnode":"jamixir"}>
+  return <div className="app-shell" data-locus-mode="devnode">
     <Sidebar page={page} visibleRoutes={routes} navigateToPage={navigate}/>
     <MobileNavigation route={page} visibleRoutes={routes} homeHref="/" onHome={()=>navigate("assets")} onNavigate={navigate}>{account}</MobileNavigation>
     <main className="main">
-    <header className="topbar"><h1>{title}</h1><small className="network-label" data-ready={String(writable)}>{local?"JamScript DevNode":"Jamixir · DevNet"}</small>{account}</header>
+    <header className="topbar"><h1>{title}</h1><small className="network-label" data-ready={String(writable)}>JamScript DevNode</small>{account}</header>
     <h1 className="compact-heading">{title}</h1>
     {(writable===false || error) && <div className={"page native-page-status"+(page==="send" || page==="swap" || page==="faucet" || (page==="liquidity" && new URLSearchParams(searchParams).has("pool"))?" page--narrow":"")}>
       {writable===false ? <StatusPanel tone="warning">{tr("Network unavailable. Transactions are paused.","网络暂不可用，交易已暂停。")}</StatusPanel> :

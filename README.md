@@ -1,5 +1,7 @@
 # Locus
 
+
+[简体中文](README.zh-CN.md)
 Send, swap, and provide liquidity for test assets on a JamScript DevNode.
 
 [Open the DevNode preview](https://locus-preview.minijam.xyz/) · [JamScript](https://github.com/ArcheLabs/JamScript)
@@ -33,7 +35,7 @@ ownership, dividend, voting, or redemption rights.
 ## Develop the DevNode preview
 
 Use **Node.js 24**, the Locus default branch, and
-[JamScript `6fc2e9b`](https://github.com/ArcheLabs/JamScript/commit/6fc2e9be8d033925bd8458f3a3042eb30a668826)
+[JamScript `1802c7c`](https://github.com/ArcheLabs/JamScript/commit/1802c7c90720a6458bfead12456ec50cf1541777)
 as the known-compatible baseline. The JamScript CLI and browser SDK are
 built from the checkout. The DevNode deployment guide covers the Linux
 toolchain, Jambda, and initialization of the base service.
@@ -41,7 +43,7 @@ toolchain, Jambda, and initialization of the base service.
 ```bash
 git clone https://github.com/ArcheLabs/locus.git
 git clone https://github.com/ArcheLabs/JamScript.git
-git -C JamScript checkout --detach 6fc2e9be8d033925bd8458f3a3042eb30a668826
+git -C JamScript checkout --detach 1802c7c90720a6458bfead12456ec50cf1541777
 cd locus
 npm ci
 npm --prefix web ci

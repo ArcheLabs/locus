@@ -10,7 +10,7 @@ const read = async name => JSON.parse(await readFile(join(work, name), "utf8"));
 const receipt = await read("deploy.json");
 const abi = await read("art/native.abi.json");
 const catalog = await read("src/catalog.json");
-if (receipt.codeHash !== abi.codeHash || abi.receiptFormat !== "packet-v1" ||
+if (receipt.confirmation !== "local" || receipt.codeHash !== abi.codeHash || abi.receiptFormat !== "packet-v1" ||
     abi.actions.some(a => a.auth !== "dual-v1") || catalog.assets.length !== 6) throw Error("Invalid deployment");
 const previousHashes = [];
 for (const path of (process.env.LOCUS_PREVIOUS_DEPLOYMENT ?? "").split(":").filter(Boolean)) {
@@ -34,14 +34,14 @@ const outdir = join(work, "public");
 await mkdir(outdir, {recursive:true});
 await build({
   entryPoints: [join(root, "web/src/main.tsx")],
-  plugins: [{name:"jamixir",setup(builder){
+  plugins: [{name:"devnode-app",setup(builder){
     builder.onResolve({filter:/^\.\/application\.js$/}, args =>
       args.importer === join(root,"web/src/main.tsx") ? {path:join(root,"web/native/main.tsx")} : undefined);
   }}], outdir, bundle: true, jsx: "automatic",
   footer: {css: "/*! " + await readFile(join(root, "web/src/fonts/Inter-OFL.txt"), "utf8") + " */"},
   nodePaths: [join(root, "web/node_modules")], loader: {".svg":"dataurl", ".woff2":"dataurl"},
   alias: {"@jamscript/client/native": join(jam, "packages/client/dist/native.js")},
-  define: {"import.meta.env.DEV":"false", "import.meta.env.BASE_URL": JSON.stringify("/"), __LOCUS_NATIVE__: JSON.stringify({abi, previousHashes, service:receipt.service, local:receipt.confirmation==="local", ...catalog}),
+  define: {"import.meta.env.DEV":"false", "import.meta.env.BASE_URL": JSON.stringify("/"), __LOCUS_NATIVE__: JSON.stringify({abi, previousHashes, service:receipt.service, ...catalog}),
            "process.env.NODE_ENV": '"production"'},
 });
 await copyFile(join(root, "web/public/minijam.ico"), join(outdir, "minijam.ico"));

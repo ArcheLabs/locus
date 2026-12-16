@@ -1,5 +1,7 @@
 # Locus DevNode markets
 
+[简体中文](MARKETS.zh-CN.md)
+
 This preview extends WALLETS.md. Service 2110541193 uses local confirmations only.
 One issuer action at height 7 added 50,000 MINI, 25 AAPL, 40 NVDA and 20 TSLA
 against 5,000 USDT each. These ratios are simulated. DOT/USDT keeps its original

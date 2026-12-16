@@ -8,7 +8,7 @@ J=${1:?JamScript root}
 install -d -m755 "$T" "$T/art" "$T/public"
 if test -e "$T/deploy.json"; then cmp "$T/deploy.json" "$R/deploy.json"; fi
 install -m644 "$J"/tools/jam-native/{native_client,gateway,protocol}.py "$J/tools/jambda-probe/dev.py" devnode.py faucet.py "$T/"
-install -m755 "$J/tools/jambda-probe/target/debug/probe" "$T/probe"
+install -m755 "${ENGINE:-$J/tools/jambda-probe/target/debug/probe}" "$T/probe"
 install -m644 "$R"/art/{jam-native-service.jam,native.abi.json} "$T/art/"
 install -m644 "$R"/{deploy.json,faucet-id.json,src/catalog.json} "$T/"
 install -m644 "$R"/public/{index.html,main.js,main.css,minijam.ico} "$T/public/"
